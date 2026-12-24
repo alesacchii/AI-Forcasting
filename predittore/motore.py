@@ -11,6 +11,7 @@ import csv, json, os, time
 import numpy as np
 from .features import SYMBOLS, LOOKBACK, compute
 from .portafoglio import Strategie
+from .ricontrollo import PASSO
 from .usdc import USDC
 
 RIF = "BTCUSDT"
@@ -18,9 +19,10 @@ STORIA_RIF = 3 * 3600 + 120   # secondi di prezzo tenuti per il grafico a 60 min
 
 
 class Motore:
-    def __init__(self, modello, cartella=None, orizzonti=(), confronto=None, rapido=None):
+    def __init__(self, modello, cartella=None, orizzonti=(), confronto=None, rapido=None, ricontrollo=None):
         self.m, self.dir, self.orizzonti = modello, cartella, orizzonti   # orizzonti: 15 e 60 minuti
         self.confronto, self.rapido = confronto, rapido   # semaforo e modelli con/senza USDC; prova di ingresso immediato
+        self.ricontrollo, self.passo = ricontrollo, 0     # controlli ogni 5 secondi; ultimo gia' fatto
         if confronto: self.m = confronto.m                # guida il modello con USDC
         self.nome = "usdc" if confronto else "base"
         self.righe = {s: {} for s in SYMBOLS + [USDC]}
@@ -42,17 +44,22 @@ class Motore:
         if not self.pronto: return
         b = self.ultimo[RIF]
         if sym == RIF and self.attesa and b > self.attesa["e"]: self._ingresso()
-        e = (min(v for v in self.ultimo.values() if v) + 1) // 60 * 60 - 1
+        c = self.ricontrollo
+        if sym == RIF and c and c.attesa and b > c.attesa[0]: c.esegui(self._prezzo)
+        tutte = min(v for v in self.ultimo.values() if v); e = (tutte + 1) // 60 * 60 - 1
         if e > self.fatto: self._prevedi(e)
+        self._ricontrolla(tutte)
 
     def forza(self):
         """Chiamata se una moneta tarda: usa il suo ultimo prezzo noto."""
         e = (self.ultimo[RIF] + 1) // 60 * 60 - 1
         if self.pronto and e > self.fatto: self._prevedi(e)
+        if self.pronto: self._ricontrolla(self.ultimo[RIF])
 
     def avvia(self):
         self.pronto = True
         self.fatto = (self.ultimo[RIF] + 1) // 60 * 60 - 1   # si parte dal prossimo minuto
+        self.passo = (self.ultimo[RIF] + 1) // PASSO * PASSO - 1
 
     def _matrice(self, sym, e):
         R = self.righe[sym]; a = e - LOOKBACK + 1
@@ -78,9 +85,21 @@ class Motore:
         self.attesa = dict(e=e, s=s, su=s > 0, fiducia=acc, bps=bps, alta=abs(s) >= m.cfg["soglia_alta"],
                            tardi=tardi, calcolo_ms=round((time.perf_counter() - t0) * 1e3, 1))
         for o in self.orizzonti: o.prevedi(X, e, tardi)
+        if self.ricontrollo and not tardi: self.ricontrollo.segnale(e, s, nuovo=True)
         if tardi: self._ingresso()
         for nome, R in self.righe.items():
             for k in [k for k in R if k < e - (STORIA_RIF if nome == RIF else LOOKBACK + 120)]: del R[k]
+
+    def _ricontrolla(self, sec):
+        """Ogni 5 secondi rifa' la previsione a 1 minuto. Allo scoccare del minuto l'ha gia' fatta _prevedi."""
+        e = (sec + 1) // PASSO * PASSO - 1
+        if not self.ricontrollo or e <= self.passo: return
+        self.passo = e
+        if self.ultimo[RIF] > e or (e + 1) % 60 == 0: return      # in ritardo: si decide al prossimo controllo
+        try: M = {s: self._matrice(s, e) for s in SYMBOLS}; X = compute(M, [LOOKBACK - 1], [e])
+        except ValueError: return
+        s = self.confronto.punteggio(X, M[RIF], self._usdc(e)) if self.confronto else float(self.m.punteggio(X)[0])
+        self.ricontrollo.segnale(e, s)
 
     def _usdc(self, e):
         if self.ultimo[USDC] < e - 30: return None      # mercato fermo o assente: guida il modello senza USDC
@@ -153,6 +172,7 @@ class Motore:
                     lunghi=[o.stato() for o in self.orizzonti], prova=self.m.cfg.get("prova"),
                     calma=self.confronto.stato() if self.confronto else None,
                     rapido=self.rapido.stato() if self.rapido else None,
+                    ricontrollo=self.ricontrollo.stato() if self.ricontrollo else None,
                     attuale=self.attesa or self.aperta, storia=self.storia[-60:], conta=self.conta,
                     nomi=dict(self.S.NOMI, compra_e_tieni="Compra Bitcoin e tieni"),
                     ordini={k: q.ordini for k, q in self.S.p.items()},

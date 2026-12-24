@@ -7,7 +7,7 @@ Ogni minuto il programma prevede se **Bitcoin (BTC/USDT)** sarà più alto o pi�
 Doppio clic su `avvia.bat`: si apre `http://localhost:8000`. Python non va installato a mano: se ne occupa [uv](https://docs.astral.sh/uv/), e se uv manca `avvia.bat` propone di installarlo.
 Su altri sistemi, con uv installato: `uv run --locked --no-dev python -m predittore.live`.
 
-I risultati si accumulano in `dati_live/` (`previsioni.csv`, `previsioni_15.csv`, `previsioni_60.csv`, `confronto.csv`, `rapido.csv`) e ripartono da dove erano rimasti.
+I risultati si accumulano in `dati_live/` (`previsioni.csv`, `previsioni_15.csv`, `previsioni_60.csv`, `confronto.csv`, `rapido.csv`, `ricontrollo.csv`) e ripartono da dove erano rimasti.
 
 ## Risultati a 1 minuto (esame 1-23 dicembre 2026, mai visto dal modello)
 
@@ -72,6 +72,21 @@ Prova su settembre-novembre 2026, sempre con modelli che non avevano visto il me
 **Libro ordini:** una riga al secondo per BTC/USDT e BTC/USDC (prezzi migliori e quantità in attesa) in `dati_live/libro/`, compressa e scritta una volta al minuto. Serve a capire, dopo qualche settimana, se aiuta davvero a 60 secondi. Per eliminarla basta cancellare la cartella.
 
 Provati senza un vantaggio che giustifichi la complicazione: futures Binance (+0,2 punti), Coinbase, profondità dei futures, orario, flussi di denaro, più storia. I numeri della tabella sono in `risultati/prova_usdc.json`.
+
+## Ricontrollare durante il minuto
+
+Ogni 5 secondi il programma rifà la previsione a 1 minuto con i dati più recenti e la pagina confronta quattro regole, senza ordini reali e senza cambiare i portafogli esistenti. Soglie scelte su aprile-maggio 2026 e misurate una volta sola su giugno-agosto, mesi mai usati prima per giudicare:
+
+| Regola | Guadagno medio per operazione su 100 €, senza commissioni |
+|---|---|
+| Aspetta sempre 60 secondi (oggi) | 0,29 centesimi |
+| Chiudi prima se la previsione si gira | 0,56 centesimi |
+| Dopo il minuto, lascia correre finché la previsione regge | 0,64 centesimi |
+| Tieni la posizione, cambiala solo con un segnale forte | 1,31 centesimi |
+
+**In parole semplici:** ricontrollare raddoppia il guadagno medio, perché si esce prima dalle previsioni che si sono girate. Ma entrare e uscire allo 0,10% costa 20 centesimi, quindi nessuna regola è profittevole con commissioni normali. L'ultima va in pari se un ordine costa meno di circa 0,007%. La velocità conta: con 5 secondi di ritardo il guadagno di "chiudi prima" quasi si dimezza (0,30). Un secondo modello addestrato apposta per dire "continua" o "chiudi" aggiunge solo 0,03 centesimi, quindi si riusa quello che c'è già.
+
+Ogni ricontrollo richiede circa 20 millesimi di secondo di un solo core, senza scheda video. I risultati dal vivo sono in `dati_live/ricontrollo.csv` e `ricontrollo.json`, quelli della prova in `risultati/prova_ricontrollo.json`.
 
 ## Take profit e stop loss a 15 e 60 minuti
 

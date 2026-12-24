@@ -47,6 +47,11 @@ class Confronto:
         self.aperte[e] = self.attuale
         return self.m, self.attuale["s_usdc"]
 
+    def punteggio(self, X, usdt, usdc):
+        """Solo il punteggio di chi guida, senza toccare semaforo e conteggi: serve ai ricontrolli durante il minuto."""
+        if usdc is None: return float(self.senza.punteggio(X)[0])
+        return float(self.m.punteggio(np.hstack([X, compute(usdt, usdc, [len(usdt) - 1])]))[0])
+
     def verifica(self, v):
         """v: previsione appena verificata dal motore."""
         n = self.aperte.pop(v["e"], None)

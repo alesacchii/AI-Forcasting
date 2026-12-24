@@ -9,6 +9,7 @@ from predittore.modello import DIR, Modello
 from predittore.motore import Motore
 from predittore.orizzonti import carica
 from predittore.rapido import Rapido
+from predittore.ricontrollo import Ricontrollo
 from predittore.portafoglio import Portafoglio, RegoleLunghe
 
 T0 = 1_796_083_200
@@ -187,3 +188,40 @@ def test_libro(tmp_path):
     b.scrivi(); f = sorted((tmp_path / "libro").iterdir()); assert len(f) == 2
     R = [r for q in f for r in csv.DictReader(gzip.open(q, "rt"))]
     assert len(R) == 125 and (R[0]["compra"], R[0]["vende"], R[0]["q_compra5"], R[0]["q_vende20"]) == ("100", "101", "10", "20")
+
+
+def test_ricontrollo_vivo_uguale_a_simulazione(dati, tmp_path):
+    """Le quattro regole dal vivo danno gli stessi conti di una simulazione scritta a parte; previsioni invariate."""
+    u, d, p = _usdc(dati), str(tmp_path), dati["BTCUSDT"][:, 0]; c = Ricontrollo(d); S = {}; vero = c.segnale
+    c.segnale = lambda e, s, nuovo=False: (S.__setitem__(e - T0, 5 * s), vero(e, 5 * s, nuovo))   # amplificato: servono anche segnali forti
+    m, solo = Motore(Modello(), confronto=Confronto(), ricontrollo=c), Motore(Modello(), confronto=Confronto())
+    for k in range(len(u)):
+        for q in (m, solo):
+            if k == LOOKBACK + 5: q.avvia()
+            for s in SYMBOLS: q.ricevi(s, T0 + k, tuple(dati[s][k]))
+            q.ricevi(usdc.USDC, T0 + k, tuple(u[k]))
+    assert [v["s"] for v in m.storia] == [v["s"] for v in solo.storia] and m.conta == solo.conta
+    T = sorted(S); assert T == list(range(T[0], len(u), 5)) and (T0 + T[0] + 1) % 5 == 0
+    i = next(k for k in T if (T0 + k + 1) % 60); U = [LOOKBACK - 1]; a = slice(i - LOOKBACK + 1, i + 1)
+    X = np.hstack([compute({s: dati[s][a] for s in SYMBOLS}, U, [T0 + i]), usdc.compute(dati["BTCUSDT"][a], u[a], U)])
+    assert S[i] / 5 == pytest.approx(float(Modello(os.path.join(DIR, "usdc")).punteggio(X)[0]), abs=1e-3)
+    righe = list(csv.DictReader(open(tmp_path / "ricontrollo.csv"))); assert len(righe) >= 5
+    for r in righe:
+        e = int(r["e"]) - T0; v = 1 if S[e] > 0 else -1; g = lambda k: v * (p[k + 1] / p[e + 1] - 1) * 1e4
+        chiudi = next((k for k in range(e + 5, e + 60, 5) if v * S[k] < -.5), e + 60)
+        corre = next(k for k in range(e + 60, e + 601, 5) if v * S[k] < 0 or k == e + 600)
+        for nome, k in (("aspetta", e + 60), ("chiudi", chiudi), ("corre", corre)):
+            assert int(r[f"{nome}_sec"]) == k - e and float(r[f"{nome}_bps"]) == pytest.approx(g(k), abs=1e-6)
+    pos = bps = ordini = 0; E = [k for k in T if k + 1 < len(p)]
+    for k, dopo in zip(E, E[1:] + [None]):
+        n = np.sign(S[k]) if abs(S[k]) > 1.5 else 0 if pos * S[k] < -1 else pos; ordini += abs(n - pos); pos = n
+        if dopo: bps += pos * (p[dopo + 1] / p[k + 1] - 1) * 1e4
+    assert c.forte["ordini"] == ordini > 0 and c.forte["bps"] == pytest.approx(bps)
+    r = Ricontrollo(d); assert r.n == c.n and r.somma == pytest.approx(c.somma)
+
+
+def test_ricontrollo_buco_nei_dati():
+    c = Ricontrollo(); c.segnale(59, 2, True); c.esegui(lambda k: 100.0); assert c.pos == 1 and len(c.aperte) == 1
+    c.segnale(64, -.4); c.esegui(lambda k: 101.0); assert c.forte["bps"] == pytest.approx(100) and "chiudi_bps" not in c.aperte[0]
+    c.segnale(69, -.6); c.esegui(lambda k: 101.0); assert c.aperte[0]["chiudi_sec"] == 10 and c.stato()["adesso"]["chiusa"] == 10
+    c.segnale(200, 0); assert not c.aperte and c.pos == 0 and c.forte["ordini"] == 2 and c.n == 0
