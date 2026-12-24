@@ -314,7 +314,7 @@ def test_lighter_uguale_a_simulazione(dati, tmp_path):
             if k == LOOKBACK + 5: q.avvia()
             for s in SYMBOLS: q.ricevi(s, T0 + k, tuple(dati[s][k]))
             q.ricevi(usdc.USDC, T0 + k, tuple(u[k]))
-    assert L.guasto is None and [v["s"] for v in m.storia] == [v["s"] for v in solo.storia] and m.ricontrollo.forte == solo.ricontrollo.forte
+    assert L.guasto is None and [v["s"] for v in m.storia] == [v["s"] for v in solo.storia] and m.ricontrollo.stato() == solo.ricontrollo.stato()
     assert len(S) > 50 and all((e + 1) % 5 == 0 for e in S)
     def prezzo(t, acquisto): return next(x[1] for x in reversed(tutti) if x[0] <= t and x[3] == acquisto)
     for r, (ogni, soglia) in REGOLE.items():
