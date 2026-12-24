@@ -144,3 +144,21 @@ uv run --group ricerca python ricerca/soglie.py npy ds scegli        # take prof
 uv run --group ricerca python ricerca/soglie.py npy ds conferma
 uv run --group ricerca python -m pytest
 ```
+
+## Confronto con reti neurali e foundation model
+
+In `ricerca/reti`: LightGBM contro reti neurali, Chronos-3 e Kronos, sugli stessi minuti (studio giugno-settembre, scelta ottobre, esame novembre). Serve una GPU: `confronto_colab.ipynb` gira su Google Colab.
+
+| Novembre 2026 | Giuste | Differenza da LightGBM (intervallo 95%) |
+|---|---|---|
+| LightGBM senza USDC | 53,0% | |
+| Rete semplice (mlp) | 53,0% | 0,0 (da -0,4 a +0,3) |
+| Tutti insieme, media | 52,9% | -0,1 (da -0,5 a +0,2) |
+| Rete ibrida | 52,8% | -0,2 (da -0,5 a +0,1) |
+| Chronos-3 small + indicatori | 52,6% | -0,3 (da -0,8 a +0,1) |
+| GRU | 52,5% | -0,5 (da -0,9 a -0,1) |
+| TCN | 52,4% | -0,5 (da -1,0 a 0,0) |
+| Chronos-3 large, da solo (un minuto su 7) | 51,7% | -0,7 (da -2,4 a +1,1) |
+| Kronos, da solo (un minuto su 2) | 50,5% | -2,2 (da -3,5 a -0,8) |
+
+Nessuno supera LightGBM, che resta il modello scelto. Novembre era già servito a impostare LightGBM, quindi il confronto lo favorisce un poco. Nessun modello qui usa i prezzi in USDC. Con la commissione dello 0,10% i 100 € vanno a zero con tutti i modelli misurabili. Tabella completa: `risultati/confronto_modelli.csv`.

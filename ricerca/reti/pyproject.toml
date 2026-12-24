@@ -1,0 +1,29 @@
+[project]
+name = "ai-forcasting-reti"
+version = "0.1.0"
+description = "Confronto su GPU: reti neurali e foundation model. Separato dal programma dal vivo, che non ne ha bisogno"
+requires-python = "==3.12.*"
+dependencies = [
+    "chronos-forecasting>=3.0",
+    "einops>=0.8",
+    "lightgbm>=4.5",
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "scikit-learn>=1.5",
+    "torch>=2.6",
+]
+
+[tool.uv]
+required-version = ">=0.9.17"
+package = false
+exclude-newer = "7 days"
+no-build = true
+exclude-newer-package = { torch = false }
+
+[tool.uv.sources]
+torch = { index = "pytorch" }
+
+[[tool.uv.index]]
+name = "pytorch"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
