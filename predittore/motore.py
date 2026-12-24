@@ -9,6 +9,7 @@ Tutto si basa sull'ora della borsa, quindi un orologio del PC sbagliato non crea
 """
 import csv, json, os, time
 import numpy as np
+from .confronto import volatilita
 from .features import SYMBOLS, LOOKBACK, compute
 from .portafoglio import Strategie
 from .ricontrollo import PASSO
@@ -112,7 +113,7 @@ class Motore:
         self.attesa = dict(e=e, s=s, su=s > 0, fiducia=acc, bps=bps, alta=abs(s) >= m.cfg["soglia_alta"],
                            tardi=tardi, modello=m.id, calcolo_ms=round((time.perf_counter() - t0) * 1e3, 1))
         for o in self.orizzonti: o.prevedi(X, e, tardi)
-        if self.ricontrollo and not tardi: self.ricontrollo.segnale(e, s, nuovo=True, modello=m.id)
+        if self.ricontrollo and not tardi: self.ricontrollo.segnale(e, s, nuovo=True, modello=m.id, vol=float(volatilita(X)[0]))
         if tardi: self._ingresso()
         for nome, R in self.righe.items():
             for k in [k for k in R if k < e - (STORIA_RIF if nome == RIF else LOOKBACK + 120)]: del R[k]
@@ -126,7 +127,7 @@ class Motore:
         try: M = {s: self._matrice(s, e) for s in SYMBOLS}; X = compute(M, [LOOKBACK - 1], [e])
         except ValueError: return
         s = self.confronto.punteggio(X, M[RIF], self._usdc(e)) if self.confronto else float(self.m.punteggio(X)[0])
-        self.ricontrollo.segnale(e, s)
+        self.ricontrollo.segnale(e, s, vol=float(volatilita(X)[0]))
 
     def _usdc(self, e):
         if self.ultimo[USDC] < e - 30: return None      # mercato fermo o assente: guida il modello senza USDC

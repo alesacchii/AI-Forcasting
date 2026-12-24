@@ -2,12 +2,16 @@
  "descrizione": "Previsione a 1 minuto con USDC rifatta ogni 5 secondi. Ingresso e uscita un secondo dopo la decisione, prima delle commissioni. Un'operazione = due ordini.",
  "soglie": {"girata": 0.5, "entra": 1.5, "esci": 1.0, "massimo_secondi": 600},
  "scelta": {"periodo": "aprile-maggio 2026, addestrato su gennaio-marzo", "operazioni": 87829,
-  "centesimi_su_100_euro": {"aspetta": 0.283, "chiudi": 0.580, "corre": 0.615, "forte": 1.352}},
+  "centesimi_su_100_euro": {"aspetta": 0.283, "chiudi": 0.580, "corre": 0.615, "forte": 1.352, "protetta": 1.366}},
  "conferma": {"periodo": "giugno-agosto 2026, addestrato su gennaio-maggio", "operazioni": 132469,
-  "centesimi_su_100_euro": {"aspetta": 0.288, "chiudi": 0.558, "corre": 0.644, "forte": 1.314},
+  "centesimi_su_100_euro": {"aspetta": 0.288, "chiudi": 0.558, "corre": 0.644, "forte": 1.314, "protetta": 1.316},
   "differenza_da_aspetta": {"chiudi": [0.246, 0.291], "corre": [0.326, 0.385]},
   "durata_media_secondi": {"aspetta": 60, "chiudi": 36, "corre": 77},
   "ordini_al_giorno_forte": 895,
+  "perdita_peggiore_centesimi": {"forte": -493, "protetta": -85},
   "secondo_modello_dedicato": {"centesimi": 0.588, "durata_media_secondi": 24, "differenza_da_chiudi": [0.009, 0.053]},
-  "ritardo_secondi_chiudi": {"0": 0.726, "1": 0.558, "2": 0.465, "3": 0.396, "5": 0.304}}
+  "ritardo_secondi_chiudi": {"0": 0.726, "1": 0.558, "2": 0.465, "3": 0.396, "5": 0.304}},
+ "seconda_conferma": {"periodo": "gennaio-marzo 2025, addestrato su ottobre-dicembre 2024", "operazioni_forte": 42768,
+  "centesimi_su_100_euro": {"forte": 1.346, "protetta": 1.327}, "differenza_protetta": [-0.046, 0.006],
+  "perdita_peggiore_centesimi": {"forte": -320, "protetta": -188}}
 }
