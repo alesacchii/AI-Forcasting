@@ -7,6 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from .features import SYMBOLS, LOOKBACK
 from .modello import Modello
 from .motore import Motore, RIF
+from .orizzonti import carica
 
 REST = "https://data-api.binance.vision/api/v3/klines"
 WS = "wss://data-stream.binance.vision/stream?streams=" + "/".join(s.lower() + "@kline_1s" for s in SYMBOLS)
@@ -81,7 +82,7 @@ def servi(m, porta):
 def main():
     a = argparse.ArgumentParser(); a.add_argument("--porta", type=int, default=8000)
     a.add_argument("--dati", default=os.path.join(QUI, "..", "dati_live")); a = a.parse_args()
-    m = Motore(Modello(), a.dati); servi(m, a.porta)
+    m = Motore(Modello(), a.dati, carica(a.dati)); servi(m, a.porta)
     print(f"Dashboard: http://localhost:{a.porta}   (Ctrl+C per fermare)", flush=True)
     try: asyncio.run(ascolta(m))
     except KeyboardInterrupt: print("Fermato. I risultati restano in dati_live/.")

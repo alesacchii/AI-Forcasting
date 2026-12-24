@@ -45,3 +45,40 @@ class Strategie:
 
     def minuto(self, rendimento):
         for q in self.p.values(): q.minuto(rendimento)
+
+
+class RegoleLunghe:
+    """Regole per 15 e 60 minuti: decidono solo alla scadenza e tengono la posizione fino alla successiva."""
+    NOMI = {"senza_costi": "A ogni scadenza, commissioni zero (teorico)",
+            "con_costi": "A ogni scadenza, commissioni 0,10%",
+            "sicure": "Solo quando è molto sicuro, commissioni 0,10%",
+            "prudente": "Prudente: opera solo se il guadagno atteso supera i costi",
+            "compra_e_tieni": "Compra Bitcoin e tieni"}
+
+    def __init__(self, costo_bps=10.0):
+        self.p = {k: Portafoglio(costo_bps=0 if k in ("senza_costi", "compra_e_tieni") else costo_bps) for k in self.NOMI}
+        self.costo, self.ultimo = costo_bps, None      # ultimo: prezzo a cui sono aggiornati i valori
+        self.ora = [q.valore for q in self.p.values()]
+
+    def scadenza(self, prezzo, su, alta, bps_atteso):
+        if self.ultimo:
+            for q in self.p.values(): q.minuto(prezzo / self.ultimo - 1)
+        self.ultimo = prezzo; v = 1 if su else -1
+        self.p["senza_costi"].imposta(v); self.p["con_costi"].imposta(v)
+        self.p["sicure"].imposta(v if alta else 0)
+        self.p["prudente"].imposta(v if bps_atteso > 2 * self.costo else 0)
+        self.p["compra_e_tieni"].imposta(1)
+
+    def valori(self, prezzo):
+        """Valore di ogni regola se si chiudesse adesso."""
+        r = prezzo / self.ultimo - 1 if self.ultimo else 0
+        self.ora = [q.valore * (1 + q.pos * r) for q in self.p.values()]
+        return self.ora
+
+    def ordini(self): return {k: q.ordini for k, q in self.p.items()}
+
+    def salva(self):
+        return {k: [v, q.ordini] for (k, q), v in zip(self.p.items(), self.ora)}
+
+    def riprendi(self, d):
+        for k, (v, o) in d.items(): self.p[k].valore, self.p[k].ordini = v, o

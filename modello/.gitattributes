@@ -1,0 +1,2 @@
+# LightGBM legge i modelli contando i byte: i fine riga non vanno convertiti su Windows (vale anche per 15/ e 60/).
+*.txt text eol=lf
