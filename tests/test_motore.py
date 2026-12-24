@@ -1,7 +1,10 @@
 """Prove su dati sintetici: niente sguardi al futuro, dal vivo == simulazione, contabilita' corretta."""
-import os, shutil
+import csv, gzip, os, shutil
 import numpy as np, pytest
+from predittore import usdc
+from predittore.confronto import Confronto, stato_mercato
 from predittore.features import SYMBOLS, LOOKBACK, compute, feature_names
+from predittore.libro import Libro
 from predittore.modello import DIR, Modello
 from predittore.motore import Motore
 from predittore.orizzonti import carica
@@ -111,3 +114,54 @@ def test_regole_lunghe():
     v = dict(zip(r.NOMI, r.valori(99.99)))
     assert v["senza_costi"] == pytest.approx(101 * 1.01) and v["con_costi"] == pytest.approx(100 * .999 * 1.01 * .998 * 1.01)
     assert v["sicure"] == pytest.approx(100 * .999 * 1.01) and v["prudente"] == 100 and v["compra_e_tieni"] == pytest.approx(99.99)
+
+
+def _usdc(D):
+    g = np.random.default_rng(9); m = D["BTCUSDT"].copy()
+    m[:, 0] *= np.exp(g.normal(0, 5e-5, len(m))); return m
+
+
+def test_usdc_senza_futuro(dati):
+    u = _usdc(dati); i = LOOKBACK + 100; a = usdc.compute(dati["BTCUSDT"], u, [i])
+    assert a.shape == (1, len(usdc.nomi()))
+    b, w = dati["BTCUSDT"].copy(), u.copy(); b[i + 1:] *= 3; w[i + 1:] *= 3
+    assert np.array_equal(a, usdc.compute(b, w, [i]))
+
+
+def test_confronto_non_cambia_il_modello_attuale(dati, tmp_path):
+    """Previsioni attuali identiche con e senza confronto; conteggi, file e ripartenza coerenti."""
+    u, d = _usdc(dati), str(tmp_path); m = Motore(Modello(), d, confronto=Confronto(d)); solo = Motore(Modello())
+    for k in range(len(u)):
+        for q in (m, solo):
+            if k == LOOKBACK + 5: q.avvia()
+            for s in SYMBOLS: q.ricevi(s, T0 + k, tuple(dati[s][k]))
+        m.ricevi(usdc.USDC, T0 + k, tuple(u[k]))
+    assert m.storia and [v["s"] for v in m.storia] == [v["s"] for v in solo.storia]
+    righe = list(csv.DictReader(open(tmp_path / "confronto.csv")))
+    assert len(righe) == len(m.storia)
+    for r, v in zip(righe, m.storia):
+        i = v["e"] - T0; X = compute({s: dati[s][i - LOOKBACK + 1:i + 1] for s in SYMBOLS}, [LOOKBACK - 1], [v["e"]])
+        U = usdc.compute(dati["BTCUSDT"][i - LOOKBACK + 1:i + 1], u[i - LOOKBACK + 1:i + 1], [LOOKBACK - 1])
+        s = float(m.confronto.m.punteggio(np.hstack([X, U]))[0])
+        assert float(r["s_usdc"]) == pytest.approx(s, abs=1e-3)
+        assert int(r["usdc"]) == int((v["mossa_bps"] > 0) == (s > 0)) and int(r["attuale"]) == int(v["esito"] == "giusta")
+    assert Confronto(d).conta == m.confronto.conta
+
+
+def test_senza_usdc_si_prevede_lo_stesso(dati, tmp_path):
+    m = Motore(Modello(), confronto=Confronto())
+    for k in range(LOOKBACK + 200):
+        if k == LOOKBACK + 5: m.avvia()
+        for s in SYMBOLS: m.ricevi(s, T0 + k, tuple(dati[s][k]))
+    assert len(m.storia) >= 2 and m.stato()["calma"]["stato"] and not any(q["usdc"][1] for q in m.confronto.conta.values())
+
+
+def test_semaforo(): assert [stato_mercato(v) for v in (1.9, 2, 4.9, 5)] == ["calmo", "normale", "normale", "agitato"]
+
+
+def test_libro(tmp_path):
+    b = Libro(str(tmp_path)); d = dict(bids=[[str(100 - i), "2"] for i in range(20)], asks=[[str(101 + i), "1"] for i in range(20)])
+    for k in range(125): b.ricevi("btcusdt@depth20", d, ora=T0 + 86400 - 60 + k)     # a cavallo della mezzanotte
+    b.scrivi(); f = sorted((tmp_path / "libro").iterdir()); assert len(f) == 2
+    R = [r for q in f for r in csv.DictReader(gzip.open(q, "rt"))]
+    assert len(R) == 125 and (R[0]["compra"], R[0]["vende"], R[0]["q_compra5"], R[0]["q_vende20"]) == ("100", "101", "10", "20")

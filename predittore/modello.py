@@ -18,8 +18,8 @@ class Modello:
 
     def punteggio(self, X):
         """>0 = salita, <0 = discesa; piu' e' lontano da zero, piu' e' sicuro."""
-        c = self.cfg
-        return ((self.d.predict(X) - .5) / c["sd"] + self.v.predict(X) / c["sv"]) / c["ss"]
+        c, q = self.cfg, 1 if len(X) == 1 else 0      # dal vivo basta un core: il PC resta scarico
+        return ((self.d.predict(X, num_threads=q) - .5) / c["sd"] + self.v.predict(X, num_threads=q) / c["sv"]) / c["ss"]
 
     def fiducia(self, s):
         """(probabilita' storica di indovinare, guadagno medio atteso in punti base)."""

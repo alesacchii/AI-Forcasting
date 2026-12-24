@@ -7,7 +7,7 @@ Ogni minuto il programma prevede se **Bitcoin (BTC/USDT)** sarà più alto o pi�
 Doppio clic su `avvia.bat`: si apre `http://localhost:8000`. Python non va installato a mano: se ne occupa [uv](https://docs.astral.sh/uv/), e se uv manca `avvia.bat` propone di installarlo.
 Su altri sistemi, con uv installato: `uv run --locked --no-dev python -m predittore.live`.
 
-I risultati si accumulano in `dati_live/` (`previsioni.csv`, `previsioni_15.csv`, `previsioni_60.csv`) e ripartono da dove erano rimasti.
+I risultati si accumulano in `dati_live/` (`previsioni.csv`, `previsioni_15.csv`, `previsioni_60.csv`, `confronto.csv`) e ripartono da dove erano rimasti.
 
 ## Risultati a 1 minuto (esame 1-23 dicembre 2026, mai visto dal modello)
 
@@ -44,6 +44,24 @@ I risultati si accumulano in `dati_live/` (`previsioni.csv`, `previsioni_15.csv`
 **In parole semplici:** nessuno dei due è profittevole. A 15 minuti c'è un piccolo segnale: 52,2% anche su settembre-novembre, con modelli che non avevano visto quei mesi. Ma a dicembre ha detto "scende" il 78% delle volte in un mese di ribasso, e il vantaggio su chi dice sempre "scende" (+0,5 punti, da -0,9 a +1,8) non è dimostrato. A 60 minuti non ha battuto il caso; il 59,6% "molto sicuro" viene da pochi episodi e in settembre-novembre era solo 51,9%.
 
 Le previsioni si rinnovano ogni minuto, quindi si sovrappongono: 60 previsioni a 60 minuti valgono circa come una sola indipendente. La pagina mostra entrambi i conteggi. Dettagli in `risultati/prova_orizzonti.json` e `risultati/esame_orizzonti.json`.
+
+## Mercato calmo o agitato (1 minuto)
+
+La precisione dipende soprattutto dalla calma del mercato. La pagina mostra un semaforo, basato su quanto si muove di solito Bitcoin in un minuto (ultima mezz'ora):
+
+| Mercato | Movimento tipico | Minuti | Giuste, modello attuale | Giuste, con USDC |
+|---|---|---|---|---|
+| Calmo | meno di 0,02% | 22% | 58,4% | 59,2% |
+| Normale | 0,02-0,05% | 56% | 53,9% | 54,1% |
+| Agitato | 0,05% o più | 22% | 52,1% | 51,9% |
+
+Prova su settembre-novembre 2026, sempre con modelli che non avevano visto il mese giudicato. Dal 16 novembre i minuti calmi sono quasi spariti, quindi il semaforo va confermato dal vivo. Anche nei minuti calmi il guadagno medio (circa 0,003%) resta molto sotto le commissioni.
+
+**Modello "con USDC":** guarda anche il prezzo di Bitcoin in USDC. In prova è migliore di 0,2 punti (± 0,1), troppo poco per sostituire subito quello attuale: fa le stesse previsioni in parallelo, senza muovere il portafoglio, e il confronto si accumula in `dati_live/confronto.csv`.
+
+**Libro ordini:** una riga al secondo per BTC/USDT e BTC/USDC (prezzi migliori e quantità in attesa) in `dati_live/libro/`, compressa e scritta una volta al minuto. Serve a capire, dopo qualche settimana, se aiuta davvero a 60 secondi. Per eliminarla basta cancellare la cartella.
+
+Provati senza un vantaggio che giustifichi la complicazione: futures Binance (+0,2 punti), Coinbase, profondità dei futures, orario, flussi di denaro, più storia. I numeri della tabella sono in `risultati/prova_usdc.json`.
 
 ## Take profit e stop loss a 15 e 60 minuti
 
@@ -91,6 +109,8 @@ uv run --group ricerca python ricerca/confronta.py ds      # scelta del mercato,
 uv run --group ricerca python ricerca/migliora_btc.py ds   # scelta del modello, su novembre
 uv run --group ricerca python ricerca/addestra.py ds
 uv run --group ricerca python ricerca/esame.py ds
+uv run --group ricerca python ricerca/usdc.py npy ds scegli          # modello con USDC, senza dicembre
+uv run --group ricerca python ricerca/usdc.py npy ds addestra
 uv run --group ricerca python ricerca/orizzonti.py npy ds scegli     # 15 e 60 minuti, senza dicembre
 uv run --group ricerca python ricerca/orizzonti.py npy ds addestra
 uv run --group ricerca python ricerca/orizzonti.py npy ds esame
