@@ -132,7 +132,7 @@ def addestra():
         c = f"{DIR}/{h}"; os.makedirs(c, exist_ok=True); par, giri = VARIANTI[SCELTA[h]]
         for k in ("direzione", "ampiezza"): modello(k, h, bersaglio(h), FINE, {**par, "num_threads": 4}, giri).save_model(f"{c}/{k}.txt")
         json.dump(dict(mercato="BTCUSDT", minuti=h, addestrato="2026-06-01 / 2026-11-30", variante=SCELTA[h], sd=sd, sv=sv, ss=ss,
-                       soglia_alta=float(e[4]), taratura=cal, prova=dict(periodo="settembre-novembre 2026", **{k: g[k] for k in ("tutte", "alta", "bps", "indipendenti")})),
+                       soglia_alta=float(e[4]), taratura=cal),
                   open(f"{c}/config.json", "w"), indent=1)
     json.dump(tutto, open("risultati/prova_orizzonti.json", "w"), indent=1); print(json.dumps(tutto, indent=1))
 
@@ -141,7 +141,9 @@ def esame():
     out = {}
     for h in MINUTI:
         m = Modello(f"{DIR}/{h}"); va = np.where((t >= ts("2026-12-01")) & np.isfinite(bersaglio(h)))[0]
-        out[h] = giudica(h, va, m.punteggio(X[va]), m.cfg["soglia_alta"], m.cfg["taratura"])
+        g = out[h] = giudica(h, va, m.punteggio(X[va]), m.cfg["soglia_alta"], m.cfg["taratura"])
+        m.cfg["prova"] = dict(periodo="1-23 dicembre 2026", **{k: g[k] for k in ("tutte", "alta", "bps", "indipendenti")})
+        json.dump(m.cfg, open(f"{DIR}/{h}/config.json", "w"), indent=1)      # solo per mostrarlo nella pagina
     json.dump(out, open("risultati/esame_orizzonti.json", "w"), indent=1); print(json.dumps(out, indent=1))
 
 

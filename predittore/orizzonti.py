@@ -79,7 +79,7 @@ class Orizzonte:
                     storia=self.storia[-15:],
                     segni=[{k: v.get(k) for k in ("e", "su", "prezzo", "esito")} for v in self.storia[-180:] + self.aperte
                            if "prezzo" in v and (v["e"] + 1) // 60 % passo == 0],
-                    conta=self.conta, prova=self.m.cfg["prova"], nomi=self.S.NOMI, ordini=self.S.ordini(),
+                    conta=self.conta, prova=self.m.cfg.get("prova"), nomi=self.S.NOMI, ordini=self.S.ordini(),
                     curva=self.curva[::max(1, len(self.curva) // 600)] + self.curva[-1:])
 
 
