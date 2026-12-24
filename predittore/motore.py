@@ -20,10 +20,11 @@ STORIA_RIF = 3 * 3600 + 120   # secondi di prezzo tenuti per il grafico a 60 min
 
 
 class Motore:
-    def __init__(self, modello, cartella=None, orizzonti=(), confronto=None, rapido=None, ricontrollo=None):
+    def __init__(self, modello, cartella=None, orizzonti=(), confronto=None, rapido=None, ricontrollo=None, lighter=None):
         self.m, self.dir, self.orizzonti = modello, cartella, orizzonti   # orizzonti: 15 e 60 minuti
         self.confronto, self.rapido = confronto, rapido   # semaforo e modelli con/senza USDC; prova di ingresso immediato
         self.ricontrollo, self.passo = ricontrollo, 0     # controlli ogni 5 secondi; ultimo gia' fatto
+        self.lighter = lighter                            # regole sui prezzi di un'altra borsa; mai necessarie al resto
         if confronto: self.m = confronto.m                # guida il modello con USDC
         self.nome = "usdc" if confronto else "base"
         self.righe = {s: {} for s in SYMBOLS + [USDC]}
@@ -55,14 +56,16 @@ class Motore:
 
     def _prestazioni(self):
         c = self.confronto
-        self.prestazioni = p = Prestazioni([self.m.id] + [o.m.id for o in self.orizzonti], [c.senza.id] if c else [])
+        self.prestazioni = p = Prestazioni([self.m.id] + [o.m.id for o in self.orizzonti], ([c.senza.id] if c else []) + ([self.lighter.m.id] if self.lighter else []))
         for o in self.orizzonti: o.prestazioni = p
+        if self.lighter: self.lighter.prestazioni = p
         if not self.dir: return
         p.rileggi(self._file("previsioni.csv")); guida = {}
         if os.path.exists(self._file("previsioni.csv")):
             with open(self._file("previsioni.csv"), newline="") as h: guida = {q["e"]: q["modello"] for q in csv.DictReader(h)}
         p.rileggi(self._file("confronto.csv"), (("modello_attuale", "s_attuale"), ("modello_usdc", "s_usdc")), lambda q, m: guida.get(q["e"]) == m)
         for o in self.orizzonti: p.rileggi(self._file(f"previsioni_{o.min}.csv"))
+        if self.lighter: p.rileggi(self.lighter.file_prev)
 
     # ---- dati in arrivo
     def ricevi(self, sym, sec, riga):
@@ -114,19 +117,22 @@ class Motore:
         for o in self.orizzonti: o.prevedi(X, e, tardi)
         if self.ricontrollo and not tardi: self.ricontrollo.segnale(e, s, nuovo=True, modello=m.id)
         if tardi: self._ingresso()
+        if self.lighter: self.lighter.controlla(e, X, M[RIF], self._usdc(e))
         for nome, R in self.righe.items():
             for k in [k for k in R if k < e - (STORIA_RIF if nome == RIF else LOOKBACK + 120)]: del R[k]
 
     def _ricontrolla(self, sec):
         """Ogni 5 secondi rifa' la previsione a 1 minuto. Allo scoccare del minuto l'ha gia' fatta _prevedi."""
         e = (sec + 1) // PASSO * PASSO - 1
-        if not self.ricontrollo or e <= self.passo: return
+        if not (self.ricontrollo or self.lighter) or e <= self.passo: return
         self.passo = e
         if self.ultimo[RIF] > e or (e + 1) % 60 == 0: return      # in ritardo: si decide al prossimo controllo
         try: M = {s: self._matrice(s, e) for s in SYMBOLS}; X = compute(M, [LOOKBACK - 1], [e])
         except ValueError: return
-        s = self.confronto.punteggio(X, M[RIF], self._usdc(e)) if self.confronto else float(self.m.punteggio(X)[0])
-        self.ricontrollo.segnale(e, s)
+        if self.ricontrollo:
+            s = self.confronto.punteggio(X, M[RIF], self._usdc(e)) if self.confronto else float(self.m.punteggio(X)[0])
+            self.ricontrollo.segnale(e, s)
+        if self.lighter: self.lighter.controlla(e, X, M[RIF], self._usdc(e))
 
     def _usdc(self, e):
         if self.ultimo[USDC] < e - 30: return None      # mercato fermo o assente: guida il modello senza USDC
@@ -207,6 +213,7 @@ class Motore:
                     rapido=self.rapido.stato() if self.rapido else None,
                     modelli=self.prestazioni.stato(),
                     ricontrollo=self.ricontrollo.stato() if self.ricontrollo else None,
+                    lighter=self.lighter.stato() if self.lighter else None,
                     attuale=self.attesa or self.aperta, storia=self.storia[-60:], conta=self.conta,
                     nomi=dict(self.S.NOMI, compra_e_tieni="Compra Bitcoin e tieni"),
                     ordini={k: q.ordini for k, q in self.S.p.items()},

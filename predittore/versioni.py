@@ -14,9 +14,9 @@ TARATURA = ("sd", "sv", "ss", "soglia_alta")      # numeri della configurazione 
 
 def impronta(cartella, cfg):
     h = hashlib.sha256()
-    for n in ("direzione.txt", "ampiezza.txt"):
+    for n in cfg.get("file", ("direzione.txt", "ampiezza.txt")):
         with open(os.path.join(cartella, n), "rb") as f: h.update(f.read().replace(b"\r\n", b"\n"))
-    h.update(json.dumps([cfg[k] for k in TARATURA]).encode())
+    h.update(json.dumps([cfg[k] for k in cfg.get("taratura_di", TARATURA)]).encode())
     return h.hexdigest()[:12]
 
 
@@ -81,7 +81,7 @@ def registra(nuovo, cartella, nome):
     with open(os.path.join(cartella, "config.json")) as f: cfg = json.load(f)
     i = impronta(cartella, cfg); uguale = [v for v, q in r.items() if q["impronta"] == i]
     if uguale: raise SystemExit(f"Questi file sono gia' registrati come {uguale[0]}.")
-    with open(os.path.join(cartella, "direzione.txt")) as f: ind = next(int(x.split("=")[1]) + 1 for x in f if x.startswith("max_feature_idx="))
+    with open(os.path.join(cartella, cfg.get("file", ["direzione.txt"])[0])) as f: ind = next(int(x.split("=")[1]) + 1 for x in f if x.startswith("max_feature_idx="))
     r[nuovo] = dict(nome=nome, minuti=cfg.get("minuti", 1), data=time.strftime("%Y-%m-%d"), impronta=i, addestrato=cfg["addestrato"],
                     indicatori=ind, soglia_alta=cfg["soglia_alta"], prove=[])
     with open(REGISTRO + ".tmp", "w", encoding="utf-8") as f: json.dump(r, f, indent=1, ensure_ascii=False)

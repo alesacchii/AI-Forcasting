@@ -12,7 +12,12 @@ dependencies = [
 
 [dependency-groups]
 dev = ["pytest>=8"]
-ricerca = ["joblib>=1.4", "pandas>=2.2", "scikit-learn>=1.5"]
+ricerca = [
+    "joblib>=1.4",
+    "pandas>=2.2",
+    "pyarrow>=26.0.1",
+    "scikit-learn>=1.5",
+]
 
 [tool.uv]
 required-version = ">=0.9.17"
