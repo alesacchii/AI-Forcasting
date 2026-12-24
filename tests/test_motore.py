@@ -198,8 +198,8 @@ def test_libro(tmp_path):
 
 def test_ricontrollo_vivo_uguale_a_simulazione(dati, tmp_path):
     """Le quattro regole dal vivo danno gli stessi conti di una simulazione scritta a parte; previsioni invariate."""
-    u, d, p = _usdc(dati), str(tmp_path), dati["BTCUSDT"][:, 0]; c = Ricontrollo(d); S = {}; vero = c.segnale
-    c.segnale = lambda e, s, nuovo=False, modello=None: (S.__setitem__(e - T0, 5 * s), vero(e, 5 * s, nuovo, modello))   # amplificato: servono anche segnali forti
+    u, d, p = _usdc(dati), str(tmp_path), dati["BTCUSDT"][:, 0]; c = Ricontrollo(d); S, V = {}, {}; vero = c.segnale
+    c.segnale = lambda e, s, nuovo=False, modello=None, vol=0: (S.__setitem__(e - T0, 5 * s), V.__setitem__(e - T0, vol / 20), vero(e, 5 * s, nuovo, modello, vol / 20))   # amplificato: servono anche segnali forti e stop
     m, solo = Motore(Modello(), confronto=Confronto(), ricontrollo=c), Motore(Modello(), confronto=Confronto())
     for k in range(len(u)):
         for q in (m, solo):
@@ -222,7 +222,19 @@ def test_ricontrollo_vivo_uguale_a_simulazione(dati, tmp_path):
     for k, dopo in zip(E, E[1:] + [None]):
         n = np.sign(S[k]) if abs(S[k]) > 1.5 else 0 if pos * S[k] < -1 else pos; ordini += abs(n - pos); pos = n
         if dopo: bps += pos * (p[dopo + 1] / p[k + 1] - 1) * 1e4
-    assert c.forte["ordini"] == ordini > 0 and c.forte["bps"] == pytest.approx(bps)
+    f, q = c.conti["1m-v2"]["forte"], c.P["forte"]; assert f["ordini"] + abs(q.pos) == ordini > 2
+    assert f["bps"] / 1e4 + q.guadagno(p[E[-1] + 1]) / 1e4 == pytest.approx(bps / 1e4, abs=1e-6)      # somma di passi contro prezzo finale
+    chiuse, su, blocco, stop = [], 0, 0, 0                                       # "protetta"
+    for k in E:
+        x, prima = S[k], su
+        if su and su * (p[k] / p[i0 + 1] - 1) * 1e4 < -5 * V[i0]: blocco, su, stop = su, 0, stop + 1
+        if blocco * x < 1.5: blocco = 0
+        n = np.sign(x) if abs(x) > 1.5 else 0 if su * x < -1 else su
+        if blocco and n == blocco: n = 0
+        if prima and n != prima: chiuse.append(prima * (p[k + 1] / p[i0 + 1] - 1) * 1e4)
+        if n and n != prima: i0 = k
+        su = n
+    g = c.conti["1m-v2"]["protetta"]; assert stop and g["ordini"] == 2 * len(chiuse) and g["bps"] == pytest.approx(sum(chiuse))
     r = Ricontrollo(d); assert r.n == c.n and r.somma == pytest.approx(c.somma)
 
 
@@ -236,17 +248,18 @@ def test_ricontrollo_conti_separati_per_modello(tmp_path):
     minuti(c, "1m-v3", 5, 7, -2.0)
     assert {m: q["n"] for m, q in c.conti.items()} == {"1m-v2": 4, "1m-v3": 0}
     assert c.conti["1m-v2"]["forte"]["ordini"] == 4 + 2 and c.conti["1m-v2"]["forte"]["bps"] > 7     # apre e chiude sul suo conto
-    assert c.conti["1m-v3"]["forte"]["ordini"] == 1 and c.conti["1m-v3"]["forte"]["bps"] < 0
+    assert c.conti["1m-v3"]["forte"]["ordini"] == 0 and c.stato()["vivo"]["forte"]["aperta"]["cent"] < 0
     minuti(c, "1m-v3", 7, 8, 2.0); r = Ricontrollo(d)
     assert r.modello == "1m-v3" and {m: q["n"] for m, q in r.conti.items()} == {m: q["n"] for m, q in c.conti.items()} == {"1m-v2": 4, "1m-v3": 2}
     assert r.conti["1m-v2"]["somma"] == pytest.approx(c.conti["1m-v2"]["somma"]) and r.conti["1m-v2"]["forte"] == c.conti["1m-v2"]["forte"]
+    assert r.conti["1m-v3"]["protetta"]["ordini"] == c.conti["1m-v3"]["protetta"]["ordini"] + 2       # l'aperta vale chiusa all'ultimo minuto
 
 
 def test_ricontrollo_buco_nei_dati():
     c = Ricontrollo(); c.segnale(59, 2, True); c.esegui(lambda k: 100.0); assert c.pos == 1 and len(c.aperte) == 1
-    c.segnale(64, -.4); c.esegui(lambda k: 101.0); assert c.forte["bps"] == pytest.approx(100) and "chiudi_bps" not in c.aperte[0]
+    c.segnale(64, -.4); c.esegui(lambda k: 101.0); v = c.stato()["vivo"]["forte"]; assert v["n"] == 0 and v["cent"] is None and v["aperta"]["cent"] == pytest.approx(100) and "chiudi_bps" not in c.aperte[0]
     c.segnale(69, -.6); c.esegui(lambda k: 101.0); assert c.aperte[0]["chiudi_sec"] == 10 and c.stato()["adesso"]["chiusa"] == 10
-    c.segnale(200, 0); assert not c.aperte and c.pos == 0 and c.forte["ordini"] == 2 and c.n == 0
+    c.segnale(200, 0); assert not c.aperte and c.pos == 0 and c.stato()["vivo"]["forte"] == dict(cent=pytest.approx(100), n=1, aperta=None) and c.n == 0
 
 
 def test_modelli_registrati():

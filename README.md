@@ -97,7 +97,7 @@ Anche le regole del ricontrollo hanno una versione (`r1`): se le soglie cambiano
 
 ## Ricontrollare durante il minuto
 
-Ogni 5 secondi il programma rifà la previsione a 1 minuto con i dati più recenti e la pagina confronta quattro regole, senza ordini reali e senza cambiare i portafogli esistenti. Soglie scelte su aprile-maggio 2026 e misurate una volta sola su giugno-agosto, mesi mai usati prima per giudicare:
+Ogni 5 secondi il programma rifà la previsione a 1 minuto con i dati più recenti e la pagina confronta cinque regole, senza ordini reali e senza cambiare i portafogli esistenti. Soglie scelte su aprile-maggio 2026 e misurate una volta sola su giugno-agosto, mesi mai usati prima per giudicare:
 
 | Regola | Guadagno medio per operazione su 100 €, senza commissioni |
 |---|---|
@@ -105,8 +105,13 @@ Ogni 5 secondi il programma rifà la previsione a 1 minuto con i dati più recen
 | Chiudi prima se la previsione si gira | 0,56 centesimi |
 | Dopo il minuto, lascia correre finché la previsione regge | 0,64 centesimi |
 | Tieni la posizione, cambiala solo con un segnale forte | 1,31 centesimi |
+| Come sopra, ma chiudi se perde troppo (stop loss) | 1,32 centesimi |
 
-**In parole semplici:** ricontrollare raddoppia il guadagno medio, perché si esce prima dalle previsioni che si sono girate. Ma entrare e uscire allo 0,10% costa 20 centesimi, quindi nessuna regola è profittevole con commissioni normali. L'ultima va in pari se un ordine costa meno di circa 0,007%. La velocità conta: con 5 secondi di ritardo il guadagno di "chiudi prima" quasi si dimezza (0,30). Un secondo modello addestrato apposta per dire "continua" o "chiudi" aggiunge solo 0,03 centesimi, quindi si riusa quello che c'è già.
+**In parole semplici:** ricontrollare raddoppia il guadagno medio, perché si esce prima dalle previsioni che si sono girate. Ma entrare e uscire allo 0,10% costa 20 centesimi, quindi nessuna regola è profittevole con commissioni normali. L'ultima va in pari se un ordine costa meno di circa 0,007%. La velocità conta: con 5 secondi di ritardo il guadagno di "chiudi prima" quasi si dimezza (0,30). 
+
+**Proteggere il guadagno:** per la regola del segnale forte sono stati provati stop loss, take profit, uno stop che segue il guadagno e un tempo massimo (scelta su aprile-maggio 2026, conferma su gennaio-marzo 2025, mesi mai usati). Nessuno aumenta il guadagno medio e il take profit lo riduce. Lo stop loss, a 5 volte il movimento tipico di un minuto, limita però la perdita peggiore: da 3,2 a 1,9 € su 100 € in gennaio-marzo 2025, da 4,9 a 0,9 € in giugno-agosto 2026. Per questo gira a confronto. La pagina mostra l'operazione aperta a parte: la media conta solo quelle chiuse.
+
+Un secondo modello addestrato apposta per dire "continua" o "chiudi" aggiunge solo 0,03 centesimi, quindi si riusa quello che c'è già.
 
 Ogni ricontrollo richiede circa 20 millesimi di secondo di un solo core, senza scheda video. I risultati dal vivo sono in `dati_live/ricontrollo.csv` e `ricontrollo.json`, quelli della prova in `risultati/prova_ricontrollo.json`.
 
