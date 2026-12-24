@@ -14,6 +14,7 @@ from .orizzonti import carica
 from .rapido import Rapido
 from .ricontrollo import PASSO, Ricontrollo
 from .selezione import Selezione
+from .tendenza import Tendenza
 from .usdc import USDC
 
 MERCATI = SYMBOLS + [USDC]
@@ -37,6 +38,7 @@ def scarica(sym, da, a):
 async def ascolta(m, libro):
     import websockets
     lighter = asyncio.create_task(m.lighter.ascolta()) if m.lighter else None      # per conto suo: se cade, qui non cambia nulla
+    tendenza = asyncio.create_task(m.tendenza.segui(time.time)) if m.tendenza else None
     pausa = 1
     while True:
         try:
@@ -98,7 +100,8 @@ def main():
     a = argparse.ArgumentParser(); a.add_argument("--senza-lighter", action="store_true", help="non collegarsi a Lighter"); a.add_argument("--porta", type=int, default=8000)
     a.add_argument("--dati", default=os.path.join(QUI, "..", "dati_live")); a = a.parse_args()
     m = Motore(Modello(), a.dati, carica(a.dati), Confronto(a.dati), Rapido(a.dati), Ricontrollo(a.dati),
-               None if a.senza_lighter else Lighter(a.dati), selezione=Selezione(a.dati)); servi(m, a.porta)
+               None if a.senza_lighter else Lighter(a.dati), selezione=Selezione(a.dati),
+               tendenza=Tendenza(a.dati, con_interessi=not a.senza_lighter)); servi(m, a.porta)
     print(f"Dashboard: http://localhost:{a.porta}   (Ctrl+C per fermare)", flush=True)
     libro = Libro(a.dati)
     try: asyncio.run(ascolta(m, libro))

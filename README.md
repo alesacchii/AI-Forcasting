@@ -215,6 +215,25 @@ Provate 49 combinazioni per orizzonte, con soglie che si allargano quando il mer
 - A ogni avvio serve un'ora di scambi prima di iniziare. Se Lighter non risponde, il resto del programma continua. Per spegnere questa parte: `python -m predittore.live --senza-lighter`.
 - Operazioni in `dati_live/lighter.csv`, previsioni al minuto in `dati_live/lighter_previsioni.csv`, numeri in `risultati/prova_lighter.json`.
 
+## Strategia lenta: tendenza giornaliera su Bitcoin ed Ethereum
+
+Accanto alle previsioni al minuto gira una strategia che decide **una volta al giorno**, con 100 € virtuali suoi. Se una moneta sale da settimane la compra, se scende scommette sul ribasso, e usa meno soldi quando il mercato è agitato. Non usa i modelli al minuto e non li cambia.
+
+| 100 € virtuali, costi 0,08% per ordine e interessi compresi | 2021-2023 | 2024 - novembre 2026 |
+|---|---|---|
+| Tendenza su Bitcoin ed Ethereum | 226 € | 192 € |
+| Calo massimo della tendenza | -21% | -25% |
+| Comprare metà e metà e tenere | 228 € | 107 € |
+| Calo massimo comprando e tenendo | -77% | -59% |
+
+**In parole semplici:** nella prova ha reso circa il 25% all'anno dal 2024, ma il guadagno futuro non è dimostrato. La versione con due sole monete è stata scelta dopo aver visto questi anni, quindi è un po' favorita, e quasi tutto il guadagno dal 2024 viene dal 2026 (+59%, contro +15% nel 2024 e +5% nel 2025).
+
+- La regola è fissata (`t1`) e non va ritoccata guardando i risultati dal vivo. È descritta in `predittore/tendenza.py`.
+- Decide a mezzanotte UTC, cioè all'1 di notte in Italia (alle 2 con l'ora legale). Se il programma è spento la posizione resta com'è e la decisione si prende alla riaccensione, al prezzo di quel momento, come accadrebbe con soldi veri.
+- L'esposizione totale può superare i 100 €: nella prova la leva è arrivata a 2,87. Gli interessi dal vivo sono quelli pubblicati da Lighter; con `--senza-lighter` non si contano.
+- Gli ordini sotto i 10 € non si fanno, perché le borse li rifiutano: con 100 € capita spesso, e a volte la strategia resta fuori anche se una tendenza c'è.
+- Decisioni in `dati_live/tendenza.csv`, numeri in `risultati/prova_tendenza.json`, da rifare con `uv run --group ricerca python ricerca/tendenza.py`.
+
 ## Come funziona
 
 1. Riceve ogni secondo prezzo, volumi e acquisti/vendite di 6 criptovalute (BTC, ETH, SOL, XRP, DOGE, BNB): spesso una si muove un attimo prima delle altre.
