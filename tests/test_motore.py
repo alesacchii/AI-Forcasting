@@ -1,5 +1,5 @@
 """Prove su dati sintetici: niente sguardi al futuro, dal vivo == simulazione, contabilita' corretta."""
-import asyncio, csv, gzip, os, shutil, time
+import asyncio, csv, gzip, json, os, shutil, time
 import numpy as np, pytest
 from predittore import usdc
 from predittore.confronto import Confronto, stato_mercato
@@ -227,6 +227,22 @@ def test_ricontrollo_vivo_uguale_a_simulazione(dati, tmp_path):
     r = Ricontrollo(d); assert r.n == c.n and r.somma == pytest.approx(c.somma)
 
 
+def test_ricontrollo_conti_separati_per_modello(tmp_path):
+    """Due modelli nella stessa cartella non mescolano i conti, nemmeno dopo un riavvio; il vecchio ricontrollo.json resta valido."""
+    d = str(tmp_path); json.dump(dict(bps=7.0, ordini=4), open(tmp_path / "ricontrollo.json", "w"))
+    c = Ricontrollo(d); prezzo = lambda k: 100 + k / 100
+    def minuti(c, modello, da, a, s):
+        for e in range(da * 60 - 1, a * 60 - 1, 5): c.segnale(e, s, (e + 1) % 60 == 0, modello if (e + 1) % 60 == 0 else None); c.esegui(prezzo)
+    minuti(c, "1m-v2", 1, 5, 2.0); vecchi = c.n; assert vecchi == 0 and len(c.aperte) == 4      # "corre" e' ancora dentro
+    minuti(c, "1m-v3", 5, 7, -2.0)
+    assert {m: q["n"] for m, q in c.conti.items()} == {"1m-v2": 4, "1m-v3": 0}
+    assert c.conti["1m-v2"]["forte"]["ordini"] == 4 + 2 and c.conti["1m-v2"]["forte"]["bps"] > 7     # apre e chiude sul suo conto
+    assert c.conti["1m-v3"]["forte"]["ordini"] == 1 and c.conti["1m-v3"]["forte"]["bps"] < 0
+    minuti(c, "1m-v3", 7, 8, 2.0); r = Ricontrollo(d)
+    assert r.modello == "1m-v3" and {m: q["n"] for m, q in r.conti.items()} == {m: q["n"] for m, q in c.conti.items()} == {"1m-v2": 4, "1m-v3": 2}
+    assert r.conti["1m-v2"]["somma"] == pytest.approx(c.conti["1m-v2"]["somma"]) and r.conti["1m-v2"]["forte"] == c.conti["1m-v2"]["forte"]
+
+
 def test_ricontrollo_buco_nei_dati():
     c = Ricontrollo(); c.segnale(59, 2, True); c.esegui(lambda k: 100.0); assert c.pos == 1 and len(c.aperte) == 1
     c.segnale(64, -.4); c.esegui(lambda k: 101.0); assert c.forte["bps"] == pytest.approx(100) and "chiudi_bps" not in c.aperte[0]
@@ -320,6 +336,7 @@ def test_lighter_uguale_a_simulazione(dati, tmp_path):
     for k in range(1, i + 1): M[k, 0] = M[k, 0] or M[k - 1, 0]
     assert X[184:] == pytest.approx(lighter_compute(dati["BTCUSDT"][:i + 1], M, [(ab[True] - ab[False]) / M[i, 0] * 1e4], [i])[0], rel=1e-3, abs=1e-3)
     r = Lighter(d, F); assert {k: c["chiuse"] for k, c in r.conti.items()} == {k: c["chiuse"] for k, c in L.conti.items()}
+    F.id = "lighter-v9"; assert not any(c["chiuse"] for c in Lighter(d, F).conti.values())      # modello nuovo, conti nuovi
     P = Motore(Modello(), d, lighter=r).prestazioni; assert P.conta["lighter-v1"] == pytest.approx(m.prestazioni.conta["lighter-v1"])
 
 

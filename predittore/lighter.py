@@ -65,7 +65,7 @@ class Lighter:
         if self.file and os.path.exists(self.file):
             with open(self.file, newline="") as h:
                 for q in csv.DictReader(h):
-                    if q["regole"] != VERSIONE or q["regola"] not in self.conti: continue
+                    if (q["regole"], q["modello"]) != (VERSIONE, self.m.id) or q["regola"] not in self.conti: continue
                     try: v, b = float(q["valore"]), float(q["bps"])
                     except (TypeError, ValueError): continue            # riga troncata da uno spegnimento
                     c = self.conti[q["regola"]]; c["valore"] = v; c["chiuse"] += 1; c["positive"] += b > 0
