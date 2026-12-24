@@ -1,0 +1,224 @@
+{
+  "soglia": 0.61,
+  "stop": 1.0,
+  "take": 1.5,
+  "costo_bps": 20.0,
+  "totale": {
+    "minuti": 250434,
+    "segnali": 16478,
+    "copertura": 0.06579777506249151,
+    "tutti": {
+      "n": 244061,
+      "pari": 6373,
+      "giuste": 130166,
+      "precisione": 0.5333338796448429
+    },
+    "selezionati": {
+      "n": 15020,
+      "pari": 1458,
+      "giuste": 9563,
+      "precisione": 0.6366844207723036
+    }
+  },
+  "gennaio_febbraio": {
+    "da": "2026-01-01",
+    "fine_esclusa": "2026-03-01",
+    "addestrato": "2025-09-01 / 2025-12-31",
+    "minuti": 84958,
+    "segnali": 5057,
+    "copertura": 0.059523529273287974,
+    "giorni_con_segnali": 47,
+    "tutti": {
+      "n": 81958,
+      "giuste": 43799,
+      "pari": 3000,
+      "precisione": 0.5344078674443007,
+      "ic95_giorni": [
+        0.5269675691371563,
+        0.542329908520177
+      ]
+    },
+    "selezionati": {
+      "n": 4381,
+      "giuste": 2964,
+      "pari": 676,
+      "precisione": 0.6765578635014837,
+      "ic95_giorni": [
+        0.6520767497407723,
+        0.6944277660860888
+      ]
+    },
+    "sale": {
+      "n": 2240,
+      "giuste": 1527,
+      "pari": 385,
+      "precisione": 0.6816964285714285,
+      "ic95_giorni": [
+        0.6541913323190752,
+        0.7008915707380087
+      ]
+    },
+    "scende": {
+      "n": 2141,
+      "giuste": 1437,
+      "pari": 291,
+      "precisione": 0.6711816907986922,
+      "ic95_giorni": [
+        0.6386783984796536,
+        0.6990428101457501
+      ]
+    },
+    "tutti_bps": 0.22116999811409568,
+    "a_scadenza": {
+      "media_bps": 0.6298377081572317,
+      "netto_bps": -19.370162291842767,
+      "percentile_1_bps": -6.017922804075226,
+      "peggior_bps": -22.300756206266037
+    },
+    "con_soglie": {
+      "media_bps": 0.5924407294792304,
+      "netto_bps": -19.40755927052077,
+      "percentile_1_bps": -4.2862624296731155,
+      "peggior_bps": -12.680237627822333
+    },
+    "uscite": {
+      "stop": 531,
+      "take": 918,
+      "scadenza": 3608
+    }
+  },
+  "marzo_maggio": {
+    "da": "2026-03-01",
+    "fine_esclusa": "2026-06-01",
+    "addestrato": "2025-09-01 / 2025-12-31",
+    "minuti": 132418,
+    "segnali": 11372,
+    "copertura": 0.08587956320137746,
+    "giorni_con_segnali": 89,
+    "tutti": {
+      "n": 129082,
+      "giuste": 69293,
+      "pari": 3336,
+      "precisione": 0.5368138082769093,
+      "ic95_giorni": [
+        0.5322877158999343,
+        0.5413990522891954
+      ]
+    },
+    "selezionati": {
+      "n": 10590,
+      "giuste": 6569,
+      "pari": 782,
+      "precisione": 0.6203021718602455,
+      "ic95_giorni": [
+        0.6085792231587199,
+        0.6305490258605977
+      ]
+    },
+    "sale": {
+      "n": 5511,
+      "giuste": 3376,
+      "pari": 419,
+      "precisione": 0.6125929958265287,
+      "ic95_giorni": [
+        0.5973678860861771,
+        0.6267227296232181
+      ]
+    },
+    "scende": {
+      "n": 5079,
+      "giuste": 3193,
+      "pari": 363,
+      "precisione": 0.6286670604449694,
+      "ic95_giorni": [
+        0.6123708918779073,
+        0.6428460585252723
+      ]
+    },
+    "tutti_bps": 0.24536175800997007,
+    "a_scadenza": {
+      "media_bps": 0.5885588644579296,
+      "netto_bps": -19.41144113554207,
+      "percentile_1_bps": -6.45914953120843,
+      "peggior_bps": -52.896755115905414
+    },
+    "con_soglie": {
+      "media_bps": 0.5644690608970534,
+      "netto_bps": -19.435530939102946,
+      "percentile_1_bps": -4.604899685526109,
+      "peggior_bps": -13.548153012014064
+    },
+    "uscite": {
+      "stop": 1573,
+      "take": 2049,
+      "scadenza": 7750
+    }
+  },
+  "dicembre": {
+    "da": "2026-12-01",
+    "fine_esclusa": "2026-12-24",
+    "addestrato": "2026-06-01 / 2026-11-30",
+    "minuti": 33058,
+    "segnali": 49,
+    "copertura": 0.0014822433299050155,
+    "giorni_con_segnali": 16,
+    "tutti": {
+      "n": 33021,
+      "giuste": 17074,
+      "pari": 37,
+      "precisione": 0.5170648980951515,
+      "ic95_giorni": [
+        0.5125967154317295,
+        0.5216149170307632
+      ]
+    },
+    "selezionati": {
+      "n": 49,
+      "giuste": 30,
+      "pari": 0,
+      "precisione": 0.6122448979591837,
+      "ic95_giorni": [
+        0.4444444444444444,
+        0.7346938775510204
+      ]
+    },
+    "sale": {
+      "n": 9,
+      "giuste": 4,
+      "pari": 0,
+      "precisione": 0.4444444444444444,
+      "ic95_giorni": [
+        0.0,
+        0.6
+      ]
+    },
+    "scende": {
+      "n": 40,
+      "giuste": 26,
+      "pari": 0,
+      "precisione": 0.65,
+      "ic95_giorni": [
+        0.4444444444444444,
+        0.7872501611863312
+      ]
+    },
+    "tutti_bps": 0.11697649931680196,
+    "a_scadenza": {
+      "media_bps": -0.10020521154845495,
+      "netto_bps": -20.100205211548456,
+      "percentile_1_bps": -35.70307652327473,
+      "peggior_bps": -43.1063194528769
+    },
+    "con_soglie": {
+      "media_bps": 1.4333033039514598,
+      "netto_bps": -18.566696696048542,
+      "percentile_1_bps": -8.415297454107673,
+      "peggior_bps": -8.981534264034252
+    },
+    "uscite": {
+      "stop": 12,
+      "take": 10,
+      "scadenza": 27
+    }
+  }
+}

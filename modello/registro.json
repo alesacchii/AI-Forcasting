@@ -201,5 +201,43 @@
     "n_alta": 7893
    }
   ]
+ },
+ "1m-v3": {
+  "nome": "Direzione con pressione degli scambi e durata del prezzo",
+  "minuti": 1,
+  "data": "2026-12-24",
+  "impronta": "fb2ad751474b",
+  "addestrato": "2026-06-01 / 2026-11-30",
+  "indicatori": 234,
+  "soglia_alta": 0.11,
+  "prove": [
+   {
+    "periodo": "1-23 dicembre 2026",
+    "addestrato": "2026-06-01 / 2026-11-30",
+    "giuste": 0.517065,
+    "n": 33021,
+    "bps": 0.11698,
+    "giuste_alta": 0.612245,
+    "n_alta": 49
+   },
+   {
+    "periodo": "marzo-maggio 2026",
+    "addestrato": "2025-09-01 / 2025-12-31",
+    "giuste": 0.536814,
+    "n": 129082,
+    "bps": 0.24536,
+    "giuste_alta": 0.620302,
+    "n_alta": 10590
+   },
+   {
+    "periodo": "gennaio-febbraio 2026",
+    "addestrato": "2025-09-01 / 2025-12-31",
+    "giuste": 0.534408,
+    "n": 81958,
+    "bps": 0.22117,
+    "giuste_alta": 0.676558,
+    "n_alta": 4381
+   }
+  ]
  }
 }

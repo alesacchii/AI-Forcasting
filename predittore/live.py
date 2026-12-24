@@ -1,4 +1,4 @@
-"""Avvio: python -m predittore.live   poi apri http://localhost:8000
+"""Avvio: python -m predittore.live   poi apri http://localhost:8001
 
 Dati pubblici e gratuiti di Binance e Lighter (nessun account, nessuna chiave). Nessun ordine reale.
 """
@@ -13,6 +13,7 @@ from .motore import Motore, RIF
 from .orizzonti import carica
 from .rapido import Rapido
 from .ricontrollo import PASSO, Ricontrollo
+from .selezione import Selezione
 from .usdc import USDC
 
 MERCATI = SYMBOLS + [USDC]
@@ -94,10 +95,10 @@ def servi(m, porta):
 
 
 def main():
-    a = argparse.ArgumentParser(); a.add_argument("--senza-lighter", action="store_true", help="non collegarsi a Lighter"); a.add_argument("--porta", type=int, default=8000)
+    a = argparse.ArgumentParser(); a.add_argument("--senza-lighter", action="store_true", help="non collegarsi a Lighter"); a.add_argument("--porta", type=int, default=8001)
     a.add_argument("--dati", default=os.path.join(QUI, "..", "dati_live")); a = a.parse_args()
     m = Motore(Modello(), a.dati, carica(a.dati), Confronto(a.dati), Rapido(a.dati), Ricontrollo(a.dati),
-               None if a.senza_lighter else Lighter(a.dati)); servi(m, a.porta)
+               None if a.senza_lighter else Lighter(a.dati), selezione=Selezione(a.dati)); servi(m, a.porta)
     print(f"Dashboard: http://localhost:{a.porta}   (Ctrl+C per fermare)", flush=True)
     libro = Libro(a.dati)
     try: asyncio.run(ascolta(m, libro))

@@ -18,7 +18,7 @@ exit /b 1
 
 :avvio
 "%UV%" sync --locked --no-dev || goto errore
-start "" http://localhost:8000
+start "" http://localhost:8001
 "%UV%" run --locked --no-dev python -m predittore.live
 pause
 exit /b
