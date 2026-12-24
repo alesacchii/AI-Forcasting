@@ -4,13 +4,17 @@ Dati pubblici e gratuiti di Binance (nessun account, nessuna chiave). Nessun ord
 """
 import argparse, asyncio, json, os, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from .confronto import Confronto
 from .features import SYMBOLS, LOOKBACK
+from .libro import FLUSSI, Libro
 from .modello import Modello
 from .motore import Motore, RIF
 from .orizzonti import carica
+from .usdc import USDC
 
+MERCATI = SYMBOLS + [USDC]
 REST = "https://data-api.binance.vision/api/v3/klines"
-WS = "wss://data-stream.binance.vision/stream?streams=" + "/".join(s.lower() + "@kline_1s" for s in SYMBOLS)
+WS = "wss://data-stream.binance.vision/stream?streams=" + "/".join([s.lower() + "@kline_1s" for s in MERCATI] + FLUSSI)
 QUI = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -26,7 +30,7 @@ def scarica(sym, da, a):
     return out
 
 
-async def ascolta(m):
+async def ascolta(m, libro):
     import websockets
     pausa = 1
     while True:
@@ -35,7 +39,9 @@ async def ascolta(m):
                 m.pronto = False
                 compito, coda = None, []
                 async for msg in ws:
-                    k = json.loads(msg)["data"]["k"]
+                    d = json.loads(msg)
+                    if d["stream"] in FLUSSI: libro.ricevi(d["stream"], d["data"]); continue
+                    k = d["data"]["k"]
                     if not k["x"]: continue
                     x = (k["s"], k["t"] // 1000, (float(k["c"]), float(k["v"]), float(k["n"]), float(k["V"]), float(k["q"])))
                     if m.pronto:
@@ -45,9 +51,9 @@ async def ascolta(m):
                         continue
                     coda.append(x)
                     if compito is None:                       # riempie la storia mentre i dati scorrono
-                        a = x[1]; compito = asyncio.gather(*[asyncio.to_thread(scarica, s, a - LOOKBACK - 90, a) for s in SYMBOLS])
+                        a = x[1]; compito = asyncio.gather(*[asyncio.to_thread(scarica, s, a - LOOKBACK - 90, a) for s in MERCATI])
                     elif compito.done():
-                        for s, righe in zip(SYMBOLS, compito.result()):
+                        for s, righe in zip(MERCATI, compito.result()):
                             for sec, r in righe: m.ricevi(s, sec, r)
                         for c in coda: m.ricevi(*c)
                         m.avvia(); pausa = 1
@@ -82,10 +88,12 @@ def servi(m, porta):
 def main():
     a = argparse.ArgumentParser(); a.add_argument("--porta", type=int, default=8000)
     a.add_argument("--dati", default=os.path.join(QUI, "..", "dati_live")); a = a.parse_args()
-    m = Motore(Modello(), a.dati, carica(a.dati)); servi(m, a.porta)
+    m = Motore(Modello(), a.dati, carica(a.dati), Confronto(a.dati)); servi(m, a.porta)
     print(f"Dashboard: http://localhost:{a.porta}   (Ctrl+C per fermare)", flush=True)
-    try: asyncio.run(ascolta(m))
+    libro = Libro(a.dati)
+    try: asyncio.run(ascolta(m, libro))
     except KeyboardInterrupt: print("Fermato. I risultati restano in dati_live/.")
+    finally: libro.scrivi()
 
 
 if __name__ == "__main__": main()
