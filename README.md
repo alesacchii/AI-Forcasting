@@ -61,7 +61,20 @@ Prova su settembre-novembre 2026, sempre con modelli che non avevano visto il me
 
 **Libro ordini:** una riga al secondo per BTC/USDT e BTC/USDC (prezzi migliori e quantità in attesa) in `dati_live/libro/`, compressa e scritta una volta al minuto. Serve a capire, dopo qualche settimana, se aiuta davvero a 60 secondi. Per eliminarla basta cancellare la cartella.
 
-Provati senza un vantaggio che giustifichi la complicazione: futures Binance (+0,2 punti), Coinbase, profondità dei futures, orario, flussi di denaro, più storia. Dettagli in `risultati/prova_usdc.json`.
+Provati senza un vantaggio che giustifichi la complicazione: futures Binance (+0,2 punti), Coinbase, profondità dei futures, orario, flussi di denaro, più storia. I numeri della tabella sono in `risultati/prova_usdc.json`.
+
+## Take profit e stop loss a 15 e 60 minuti
+
+Provate 49 combinazioni per orizzonte, con soglie che si allargano quando il mercato è agitato e uscita comunque alla scadenza. Scelte su settembre-ottobre, conferma su novembre (dicembre non usato). Qui le previsioni di direzione, con stop loss alla distanza che il prezzo percorre di solito entro la scadenza:
+
+| Novembre 2026 | 15 min, solo scadenza | 15 min, stop loss | 60 min, solo scadenza | 60 min, stop loss |
+|---|---|---|---|---|
+| Guadagno medio per operazione, prima dei costi | 0,004% | 0,006% | 0,010% | 0,008% |
+| Perdita nell'1% dei casi peggiori, almeno | 0,91% | 0,57% | 1,79% | 1,07% |
+| 100 € senza commissioni | 106,4 € | 107,0 € | 111,4 € | 104,0 € |
+| 100 € con commissioni 0,10% | 0,3 € | 0,3 € | 26,5 € | 24,7 € |
+
+**In parole semplici:** lo stop loss taglia di circa il 40% le perdite peggiori, ma non crea guadagno: le differenze di guadagno medio rientrano nel caso. Il take profit stretto peggiora, perché ferma le poche operazioni che vanno molto bene. Un modello addestrato direttamente sull'esito con le soglie non fa meglio. Entrare e uscire costa 0,20%, almeno 20 volte il guadagno medio. Qui ogni operazione si chiude sempre alla scadenza, quindi paga più commissioni dei portafogli della pagina. Dettagli in `risultati/soglie_*.json`.
 
 ## Come funziona
 
@@ -101,5 +114,7 @@ uv run --group ricerca python ricerca/usdc.py npy ds addestra
 uv run --group ricerca python ricerca/orizzonti.py npy ds scegli     # 15 e 60 minuti, senza dicembre
 uv run --group ricerca python ricerca/orizzonti.py npy ds addestra
 uv run --group ricerca python ricerca/orizzonti.py npy ds esame
+uv run --group ricerca python ricerca/soglie.py npy ds scegli        # take profit e stop loss, senza dicembre
+uv run --group ricerca python ricerca/soglie.py npy ds conferma
 uv run --group ricerca python -m pytest
 ```
