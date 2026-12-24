@@ -1,6 +1,7 @@
-"""Semaforo del mercato e confronto dal vivo tra il modello attuale e quello in prova con BTC/USDC.
+"""Semaforo del mercato e scelta tra i due modelli a 1 minuto: con e senza i prezzi BTC/USDC.
 
-Il modello in prova prevede gli stessi minuti di quello attuale ma non muove il portafoglio.
+Guida quello con USDC. Quello senza prevede gli stessi minuti per confronto, e subentra solo se il mercato
+BTC/USDC non ha dati. Nei file e nei conteggi "attuale" indica quello senza USDC, il primo del programma.
 Ogni minuto verificato diventa una riga di confronto.csv; i conteggi si ricostruiscono da li' all'avvio.
 """
 import csv, json, os
@@ -23,8 +24,8 @@ def stato_mercato(v): return "calmo" if v < CALMO else "agitato" if v >= AGITATO
 
 
 class Confronto:
-    def __init__(self, cartella=None, modello=None):
-        self.m = modello or Modello(os.path.join(DIR, "usdc"))
+    def __init__(self, cartella=None):
+        self.m, self.senza = Modello(os.path.join(DIR, "usdc")), Modello()
         self.file = os.path.join(cartella, "confronto.csv") if cartella else None
         self.conta = {s: dict(attuale=[0, 0], usdc=[0, 0]) for s in STATI}
         self.attuale, self.aperte = None, {}
@@ -38,20 +39,21 @@ class Confronto:
         for k, ok in (("attuale", a), ("usdc", u)):
             self.conta[stato][k][0] += ok; self.conta[stato][k][1] += 1
 
-    def prevedi(self, e, s, X, usdt, usdc):
-        """usdc: matrice allineata a usdt, o None se quel mercato non ha dati: allora si salta solo il confronto."""
-        v = float(volatilita(X)[0]); self.attuale = dict(e=e, volatilita=v, stato=stato_mercato(v), s_attuale=s)
-        if usdc is None: return
+    def prevedi(self, e, X, usdt, usdc):
+        """Restituisce (modello che guida, punteggio). usdc: matrice allineata a usdt, o None se mancano i dati."""
+        s = float(self.senza.punteggio(X)[0]); v = float(volatilita(X)[0]); self.attuale = dict(e=e, volatilita=v, stato=stato_mercato(v), s_attuale=s)
+        if usdc is None: return self.senza, s
         self.attuale["s_usdc"] = float(self.m.punteggio(np.hstack([X, compute(usdt, usdc, [len(usdt) - 1])]))[0])
         self.aperte[e] = self.attuale
+        return self.m, self.attuale["s_usdc"]
 
     def verifica(self, v):
-        """v: previsione del modello attuale appena verificata dal motore."""
+        """v: previsione appena verificata dal motore."""
         n = self.aperte.pop(v["e"], None)
         self.aperte = {e: q for e, q in self.aperte.items() if e > v["e"]}
         if n is None or v["esito"] not in ("giusta", "sbagliata"): return
         su = v["mossa_bps"] > 0
-        n = dict(n, mossa_bps=v["mossa_bps"], attuale=int(su == v["su"]), usdc=int(su == (n["s_usdc"] > 0)))
+        n = dict(n, mossa_bps=v["mossa_bps"], attuale=int(su == (n["s_attuale"] > 0)), usdc=int(su == (n["s_usdc"] > 0)))
         self._conta(n["stato"], n["attuale"], n["usdc"])
         if self.file:
             nuovo = not os.path.exists(self.file)
@@ -62,5 +64,5 @@ class Confronto:
 
     def stato(self):
         n = self.attuale
-        return dict(stato=n and n["stato"], volatilita=n and n["volatilita"], su_usdc=n["s_usdc"] > 0 if n and "s_usdc" in n else None,
+        return dict(stato=n and n["stato"], volatilita=n and n["volatilita"], riserva=bool(n) and "s_usdc" not in n,
                     conta=self.conta, prova={s: {k: q[k] for k in ("attuale", "con_usdc", "quota")} for s, q in self.prova.items()})
