@@ -1,6 +1,7 @@
-"""Modelli a 15 e 60 minuti: python ricerca/orizzonti.py npy ds [scegli|addestra]
+"""Modelli a 15 e 60 minuti: python ricerca/orizzonti.py npy ds [scegli|addestra|esame]
 
-Usa SOLO giugno-novembre 2026: dicembre e' gia' servito per l'esame a 1 minuto e non viene letto.
+"scegli" e "addestra" usano SOLO giugno-novembre 2026 e non leggono dicembre.
+"esame" misura una volta sola, su dicembre, i modelli gia' salvati: il risultato non va usato per cambiarli.
 Prova "a scorrimento": per giudicare settembre si addestra fino ad agosto, per ottobre fino a
 settembre, per novembre fino a ottobre. Cosi' ogni previsione giudicata riguarda dati mai visti.
 """
@@ -10,13 +11,13 @@ from joblib import Parallel, delayed
 from sklearn.linear_model import Ridge
 from sklearn.preprocessing import StandardScaler
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from predittore.modello import DIR
+from predittore.modello import DIR, Modello
 from predittore.orizzonti import MINUTI
 from predittore.portafoglio import RegoleLunghe
 
 NPY, DS, COSA = sys.argv[1], sys.argv[2], (sys.argv + ["scegli"])[3]
 ts = lambda s: int(pd.Timestamp(s).timestamp())
-FINE = ts("2026-12-01")
+FINE = ts("2026-12-24" if COSA == "esame" else "2026-12-01")
 MESI = ["2026-09-01", "2026-10-01", "2026-11-01", "2026-12-01"]
 B = dict(learning_rate=.04, num_leaves=31, min_data_in_leaf=1500, max_bin=63, feature_fraction=.3,
          bagging_fraction=.5, bagging_freq=1, lambda_l2=10, num_threads=1, verbose=-1, seed=7)
@@ -136,4 +137,12 @@ def addestra():
     json.dump(tutto, open("risultati/prova_orizzonti.json", "w"), indent=1); print(json.dumps(tutto, indent=1))
 
 
-if __name__ == "__main__": (scegli if COSA == "scegli" else addestra)()
+def esame():
+    out = {}
+    for h in MINUTI:
+        m = Modello(f"{DIR}/{h}"); va = np.where((t >= ts("2026-12-01")) & np.isfinite(bersaglio(h)))[0]
+        out[h] = giudica(h, va, m.punteggio(X[va]), m.cfg["soglia_alta"], m.cfg["taratura"])
+    json.dump(out, open("risultati/esame_orizzonti.json", "w"), indent=1); print(json.dumps(out, indent=1))
+
+
+if __name__ == "__main__": dict(scegli=scegli, addestra=addestra, esame=esame)[COSA]()
