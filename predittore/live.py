@@ -13,6 +13,7 @@ from .motore import Motore, RIF
 from .orizzonti import carica
 from .rapido import Rapido
 from .ricontrollo import PASSO, Ricontrollo
+from .selezione import Selezione
 from .usdc import USDC
 
 MERCATI = SYMBOLS + [USDC]
@@ -97,7 +98,7 @@ def main():
     a = argparse.ArgumentParser(); a.add_argument("--senza-lighter", action="store_true", help="non collegarsi a Lighter"); a.add_argument("--porta", type=int, default=8000)
     a.add_argument("--dati", default=os.path.join(QUI, "..", "dati_live")); a = a.parse_args()
     m = Motore(Modello(), a.dati, carica(a.dati), Confronto(a.dati), Rapido(a.dati), Ricontrollo(a.dati),
-               None if a.senza_lighter else Lighter(a.dati)); servi(m, a.porta)
+               None if a.senza_lighter else Lighter(a.dati), selezione=Selezione(a.dati)); servi(m, a.porta)
     print(f"Dashboard: http://localhost:{a.porta}   (Ctrl+C per fermare)", flush=True)
     libro = Libro(a.dati)
     try: asyncio.run(ascolta(m, libro))

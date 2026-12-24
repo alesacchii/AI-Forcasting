@@ -21,10 +21,11 @@ STORIA_RIF = 3 * 3600 + 120   # secondi di prezzo tenuti per il grafico a 60 min
 
 
 class Motore:
-    def __init__(self, modello, cartella=None, orizzonti=(), confronto=None, rapido=None, ricontrollo=None, lighter=None):
+    def __init__(self, modello, cartella=None, orizzonti=(), confronto=None, rapido=None, ricontrollo=None, lighter=None, selezione=None):
         self.m, self.dir, self.orizzonti = modello, cartella, orizzonti   # orizzonti: 15 e 60 minuti
         self.confronto, self.rapido = confronto, rapido   # semaforo e modelli con/senza USDC; prova di ingresso immediato
         self.ricontrollo, self.passo = ricontrollo, 0     # controlli ogni 5 secondi; ultimo gia' fatto
+        self.selezione = selezione
         self.lighter = lighter                            # regole su un'altra borsa, mai necessarie al resto; ogni 5 s solo con ricontrollo
         if confronto: self.m = confronto.m                # guida il modello con USDC
         self.nome = "usdc" if confronto else "base"
@@ -58,6 +59,10 @@ class Motore:
     def _prestazioni(self):
         c = self.confronto
         self.prestazioni = p = Prestazioni([self.m.id] + [o.m.id for o in self.orizzonti], ([c.senza.id] if c else []) + ([self.lighter.m.id] if self.lighter else []))
+        if self.selezione:
+            p.a_confronto.append(self.selezione.id)
+            self.selezione.prestazioni = p
+            self.selezione.rileggi()
         for o in self.orizzonti: o.prestazioni = p
         if self.lighter: self.lighter.prestazioni = p
         if not self.dir: return
@@ -74,6 +79,8 @@ class Motore:
         self.ultimo[sym] = max(self.ultimo[sym], sec)
         if not self.pronto: return
         b = self.ultimo[RIF]
+        if sym == RIF and self.selezione:
+            self.selezione.prezzo(sec, float(riga[0]))
         if sym == RIF and self.attesa and b > self.attesa["e"]: self._ingresso()
         c = self.ricontrollo
         if sym == RIF and c and c.attesa and b > c.attesa[0]: c.esegui(self._prezzo)
@@ -88,6 +95,7 @@ class Motore:
         if self.pronto: self._ricontrolla(self.ultimo[RIF])
 
     def avvia(self):
+        if self.selezione: self.selezione.interrompi()
         self.pronto = True
         self.fatto = (self.ultimo[RIF] + 1) // 60 * 60 - 1   # si parte dal prossimo minuto
         self.passo = (self.ultimo[RIF] + 1) // PASSO * PASSO - 1
@@ -110,15 +118,19 @@ class Motore:
             M = {s: self._matrice(s, e) for s in SYMBOLS}; X = compute(M, [LOOKBACK - 1], [e])
         except ValueError:
             self.conta["scartate"] += 1; return
-        m, s = self.confronto.prevedi(e, X, M[RIF], self._usdc(e)) if self.confronto else (self.m, float(self.m.punteggio(X)[0]))
+        usdc = self._usdc(e) if self.confronto or self.selezione or self.lighter else None
+        m, s = self.confronto.prevedi(e, X, M[RIF], usdc) if self.confronto else (self.m, float(self.m.punteggio(X)[0]))
         acc, bps = m.fiducia(s)
         tardi = self.ultimo[RIF] > e
+        if self.selezione:
+            completa = all(e in self.righe[s] for s in SYMBOLS + [USDC])
+            self.selezione.prevedi(e, X, M[RIF], usdc if completa else None, tardi)
         self.attesa = dict(e=e, s=s, su=s > 0, fiducia=acc, bps=bps, alta=abs(s) >= m.cfg["soglia_alta"],
                            tardi=tardi, modello=m.id, calcolo_ms=round((time.perf_counter() - t0) * 1e3, 1))
         for o in self.orizzonti: o.prevedi(X, e, tardi)
         if self.ricontrollo and not tardi: self.ricontrollo.segnale(e, s, nuovo=True, modello=m.id, vol=float(volatilita(X)[0]))
         if tardi: self._ingresso()
-        if self.lighter: self.lighter.controlla(e, X, M[RIF], self._usdc(e))
+        if self.lighter: self.lighter.controlla(e, X, M[RIF], usdc)
         for nome, R in self.righe.items():
             for k in [k for k in R if k < e - (STORIA_RIF if nome == RIF else LOOKBACK + 120)]: del R[k]
 
@@ -172,7 +184,7 @@ class Motore:
                 self.prestazioni.aggiungi(m.id, v["e"], q[k], v["mossa_bps"], abs(q[k]) >= m.cfg["soglia_alta"])
             if self.rapido: self.rapido.verifica(v)
         if self.prezzo0 is None: self.prezzo0 = p
-        self.S.decidi(n["s"], n["bps"])
+        self.S.decidi(n["s"], n["bps"], n["alta"])
         self.curva = (self.curva + [[n["e"] + 1] + [q.valore for q in self.S.p.values()] + [100 * p / self.prezzo0]])[-10080:]
         self.aperta = n
         if self.dir: self._salva(v)
@@ -201,6 +213,9 @@ class Motore:
         if d.get("modello", "base") != self.nome:       # la precisione dal vivo riparte: riguarda il modello che guida
             self.conta = dict(tutte=[0, 0], alta=[0, 0], pari=0, scartate=0)
         self.S.ema, self.S.var = d["ema"], d["var"]
+        nuove = [i for i, k in enumerate(self.S.p) if k not in d["p"]]      # regole nate dopo: 100 euro e grafico piatto fino a qui
+        for r in self.curva:
+            for i in nuove: r.insert(i + 1, 100.0)
         for k, (v, o) in d["p"].items(): self.S.p[k].valore, self.S.p[k].ordini = v, o  # si riparte senza posizioni
 
     def stato(self):
@@ -212,6 +227,7 @@ class Motore:
                     calma=self.confronto.stato() if self.confronto else None,
                     rapido=self.rapido.stato() if self.rapido else None,
                     modelli=self.prestazioni.stato(),
+                    selezione=self.selezione.stato() if self.selezione else None,
                     ricontrollo=self.ricontrollo.stato() if self.ricontrollo else None,
                     lighter=self.lighter.stato() if self.lighter else None,
                     attuale=self.attesa or self.aperta, storia=self.storia[-60:], conta=self.conta,

@@ -28,7 +28,7 @@ R = dict(periodo=[giorno[0], giorno[-1]], minuti=len(s), tutti=acc(tutti), alta=
          guadagno_lordo_bps=float((np.sign(s) * r).mean() * 1e4), guadagno_lordo_alta_bps=float((np.sign(s) * r)[alta].mean() * 1e4))
 S = Strategie(m.cfg); curve = []
 for i in range(len(s)):
-    S.decidi(s[i], m.fiducia(s[i])[1]); S.minuto(np.expm1(r[i]))
+    S.decidi(s[i], m.fiducia(s[i])[1], bool(alta[i])); S.minuto(np.expm1(r[i]))
     if i % 60 == 59 or i == len(s) - 1: curve.append([int(t[i])] + [round(p.valore, 4) for p in S.p.values()] + [round(100 * float(np.exp(r[:i + 1].sum())), 4)])
 R["portafogli"] = {n: dict(finale=p.valore, ordini=p.ordini) for n, p in S.p.items()} | {"compra_e_tieni": dict(finale=curve[-1][-1], ordini=1)}
 ord_ = S.p["senza_costi"].ordini
