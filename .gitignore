@@ -1,0 +1,4 @@
+dati_live/
+__pycache__/
+.venv/
+.pytest_cache/

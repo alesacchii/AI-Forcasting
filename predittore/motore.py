@@ -1,0 +1,134 @@
+"""Motore dal vivo: riceve una riga al secondo per moneta, prevede allo scoccare del minuto.
+
+Tempi (gli stessi della simulazione), con e = secondo che chiude il minuto (:59):
+  e      chiuso -> previsione
+  e + 1  chiuso -> prezzo di ingresso (un secondo di ritardo realistico)
+  e + 61 chiuso -> prezzo di uscita, la previsione viene verificata
+Una previsione non pronta prima che arrivi il secondo e+1 e' "in ritardo" e non conta.
+Tutto si basa sull'ora della borsa, quindi un orologio del PC sbagliato non crea errori.
+"""
+import csv, json, os, time
+import numpy as np
+from .features import SYMBOLS, LOOKBACK, compute
+from .portafoglio import Strategie
+
+RIF = "BTCUSDT"
+
+
+class Motore:
+    def __init__(self, modello, cartella=None):
+        self.m, self.dir = modello, cartella
+        self.righe = {s: {} for s in SYMBOLS}
+        self.ultimo = {s: 0 for s in SYMBOLS}
+        self.pronto = False
+        self.fatto = 0            # ultimo minuto gia' previsto
+        self.attesa = None        # previsione che aspetta il prezzo di ingresso
+        self.aperta = None        # previsione che aspetta la verifica
+        self.S = Strategie(modello.cfg)
+        self.storia, self.curva, self.prezzo0 = [], [], None
+        self.conta = dict(tutte=[0, 0], alta=[0, 0], pari=0, scartate=0)
+        if cartella:
+            os.makedirs(cartella, exist_ok=True); self._riprendi()
+
+    # ---- dati in arrivo
+    def ricevi(self, sym, sec, riga):
+        self.righe[sym][sec] = riga
+        self.ultimo[sym] = max(self.ultimo[sym], sec)
+        if not self.pronto: return
+        b = self.ultimo[RIF]
+        if sym == RIF and self.attesa and b > self.attesa["e"]: self._ingresso()
+        e = (min(self.ultimo.values()) + 1) // 60 * 60 - 1
+        if e > self.fatto: self._prevedi(e)
+
+    def forza(self):
+        """Chiamata se una moneta tarda: usa il suo ultimo prezzo noto."""
+        e = (self.ultimo[RIF] + 1) // 60 * 60 - 1
+        if self.pronto and e > self.fatto: self._prevedi(e)
+
+    def avvia(self):
+        self.pronto = True
+        self.fatto = (self.ultimo[RIF] + 1) // 60 * 60 - 1   # si parte dal prossimo minuto
+
+    def _matrice(self, sym, e):
+        R = self.righe[sym]; a = e - LOOKBACK + 1
+        prima = [k for k in R if k <= a]
+        if not prima: raise ValueError(f"storia insufficiente per {sym}")
+        c = R[max(prima)][0]
+        out = np.zeros((LOOKBACK, 5))
+        for j in range(LOOKBACK):
+            r = R.get(a + j)
+            if r is not None: out[j] = r; c = r[0]
+            else: out[j, 0] = c
+        return out
+
+    def _prevedi(self, e):
+        self.fatto = e; t0 = time.perf_counter()
+        try:
+            X = compute({s: self._matrice(s, e) for s in SYMBOLS}, [LOOKBACK - 1], [e])
+        except ValueError:
+            self.conta["scartate"] += 1; return
+        s = float(self.m.punteggio(X)[0]); acc, bps = self.m.fiducia(s)
+        tardi = self.ultimo[RIF] > e
+        self.attesa = dict(e=e, s=s, su=s > 0, fiducia=acc, bps=bps, alta=abs(s) >= self.m.cfg["soglia_alta"],
+                           tardi=tardi, calcolo_ms=round((time.perf_counter() - t0) * 1e3, 1))
+        if tardi: self._ingresso()
+        for R in self.righe.values():
+            for k in [k for k in R if k < e - LOOKBACK - 120]: del R[k]
+
+    def _prezzo(self, sec):
+        R = self.righe[RIF]
+        while sec not in R: sec -= 1
+        return float(R[sec][0])
+
+    def _ingresso(self):
+        n, self.attesa = self.attesa, None
+        p = self._prezzo(n["e"] + 1); n["prezzo"] = p
+        v = self.aperta
+        if v:
+            r = p / v["prezzo"] - 1
+            self.S.minuto(r)
+            contigua = n["e"] - v["e"] == 60
+            v["uscita"], v["mossa_bps"] = p, r * 1e4
+            if v["tardi"] or not contigua: v["esito"] = "scartata"; self.conta["scartate"] += 1
+            elif r == 0: v["esito"] = "pari"; self.conta["pari"] += 1
+            else:
+                ok = (r > 0) == v["su"]; v["esito"] = "giusta" if ok else "sbagliata"
+                for k in ["tutte"] + ["alta"] * v["alta"]:
+                    self.conta[k][0] += ok; self.conta[k][1] += 1
+            self.storia = (self.storia + [v])[-1440:]
+        if self.prezzo0 is None: self.prezzo0 = p
+        self.S.decidi(n["s"], n["bps"])
+        self.curva = (self.curva + [[n["e"] + 1] + [q.valore for q in self.S.p.values()] + [100 * p / self.prezzo0]])[-10080:]
+        self.aperta = n
+        if self.dir: self._salva(v)
+
+    # ---- memoria su disco
+    def _salva(self, v):
+        if v:
+            f = os.path.join(self.dir, "previsioni.csv"); nuovo = not os.path.exists(f)
+            with open(f, "a", newline="") as h:
+                w = csv.DictWriter(h, sorted(v));
+                if nuovo: w.writeheader()
+                w.writerow(v)
+        d = dict(storia=self.storia[-300:], curva=self.curva, conta=self.conta, prezzo0=self.prezzo0,
+                 ema=self.S.ema, var=self.S.var, p={k: [q.valore, q.ordini] for k, q in self.S.p.items()})
+        f = os.path.join(self.dir, "stato.json")
+        with open(f + ".tmp", "w") as h: json.dump(d, h)
+        os.replace(f + ".tmp", f)
+
+    def _riprendi(self):
+        f = os.path.join(self.dir, "stato.json")
+        if not os.path.exists(f): return
+        d = json.load(open(f))
+        self.storia, self.curva, self.conta, self.prezzo0 = d["storia"], d["curva"], d["conta"], d["prezzo0"]
+        self.S.ema, self.S.var = d["ema"], d["var"]
+        for k, (v, o) in d["p"].items(): self.S.p[k].valore, self.S.p[k].ordini = v, o  # si riparte senza posizioni
+
+    def stato(self):
+        R = self.righe[RIF]; b = self.ultimo[RIF]
+        return dict(ora=b, pronto=self.pronto, prezzo=R[b][0] if b in R else None,
+                    prezzi=[[k, R[k][0]] for k in range(b - 1800, b + 1, 5) if k in R],
+                    attuale=self.attesa or self.aperta, storia=self.storia[-60:], conta=self.conta,
+                    nomi=dict(self.S.NOMI, compra_e_tieni="Compra Bitcoin e tieni"),
+                    ordini={k: q.ordini for k, q in self.S.p.items()},
+                    curva=self.curva[::max(1, len(self.curva) // 600)] + self.curva[-1:])
