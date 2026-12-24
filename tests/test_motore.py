@@ -1,5 +1,5 @@
 """Prove su dati sintetici: niente sguardi al futuro, dal vivo == simulazione, contabilita' corretta."""
-import csv, gzip, os, shutil, time
+import csv, gzip, json, os, shutil, time
 import numpy as np, pytest
 from predittore import usdc
 from predittore.confronto import Confronto, stato_mercato
@@ -224,6 +224,22 @@ def test_ricontrollo_vivo_uguale_a_simulazione(dati, tmp_path):
         if dopo: bps += pos * (p[dopo + 1] / p[k + 1] - 1) * 1e4
     assert c.forte["ordini"] == ordini > 0 and c.forte["bps"] == pytest.approx(bps)
     r = Ricontrollo(d); assert r.n == c.n and r.somma == pytest.approx(c.somma)
+
+
+def test_ricontrollo_conti_separati_per_modello(tmp_path):
+    """Due modelli nella stessa cartella non mescolano i conti, nemmeno dopo un riavvio; il vecchio ricontrollo.json resta valido."""
+    d = str(tmp_path); json.dump(dict(bps=7.0, ordini=4), open(tmp_path / "ricontrollo.json", "w"))
+    c = Ricontrollo(d); prezzo = lambda k: 100 + k / 100
+    def minuti(c, modello, da, a, s):
+        for e in range(da * 60 - 1, a * 60 - 1, 5): c.segnale(e, s, (e + 1) % 60 == 0, modello if (e + 1) % 60 == 0 else None); c.esegui(prezzo)
+    minuti(c, "1m-v2", 1, 5, 2.0); vecchi = c.n; assert vecchi == 0 and len(c.aperte) == 4      # "corre" e' ancora dentro
+    minuti(c, "1m-v3", 5, 7, -2.0)
+    assert {m: q["n"] for m, q in c.conti.items()} == {"1m-v2": 4, "1m-v3": 0}
+    assert c.conti["1m-v2"]["forte"]["ordini"] == 4 + 2 and c.conti["1m-v2"]["forte"]["bps"] > 7     # apre e chiude sul suo conto
+    assert c.conti["1m-v3"]["forte"]["ordini"] == 1 and c.conti["1m-v3"]["forte"]["bps"] < 0
+    minuti(c, "1m-v3", 7, 8, 2.0); r = Ricontrollo(d)
+    assert r.modello == "1m-v3" and {m: q["n"] for m, q in r.conti.items()} == {m: q["n"] for m, q in c.conti.items()} == {"1m-v2": 4, "1m-v3": 2}
+    assert r.conti["1m-v2"]["somma"] == pytest.approx(c.conti["1m-v2"]["somma"]) and r.conti["1m-v2"]["forte"] == c.conti["1m-v2"]["forte"]
 
 
 def test_ricontrollo_buco_nei_dati():
