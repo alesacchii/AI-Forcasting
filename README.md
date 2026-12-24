@@ -4,8 +4,8 @@ Ogni minuto il programma prevede se **Bitcoin (BTC/USDT)** sarà più alto o pi�
 
 ## Avvio (Windows)
 
-Serve Python 3.10 o superiore. Doppio clic su `avvia.bat`: si apre `http://localhost:8000`.
-Su altri sistemi: `pip install -r requirements.txt && python -m predittore.live`.
+Doppio clic su `avvia.bat`: si apre `http://localhost:8000`. Python non va installato a mano: se ne occupa [uv](https://docs.astral.sh/uv/), e se uv manca `avvia.bat` propone di installarlo.
+Su altri sistemi, con uv installato: `uv run --locked --no-dev python -m predittore.live`.
 
 I risultati si accumulano in `dati_live/previsioni.csv` e ripartono da dove erano rimasti.
 
@@ -44,16 +44,23 @@ I risultati si accumulano in `dati_live/previsioni.csv` e ripartono da dove eran
 - I 23 giorni di esame sono pochi per giudicare la regola lenta.
 - L'esame di dicembre è stato usato una volta. Ogni modifica futura va giudicata su dati nuovi, per esempio quelli raccolti dal vivo.
 
+## Librerie e sicurezza
+
+- `uv.lock` fissa versione e impronta di ogni libreria: un file diverso da quello atteso viene rifiutato.
+- Le versioni uscite da meno di 7 giorni sono ignorate e si installano solo pacchetti già pronti, senza eseguire script.
+- Aggiungere una libreria: `uv add nome` (per la sola ricerca: `uv add --group ricerca nome`).
+- Aggiornarle tutte: `uv lock --upgrade`, poi `uv run python -m pytest`.
+
 ## Rifare tutto da zero
 
 ```
-pip install -r requirements.txt pandas scikit-learn joblib pytest
-python ricerca/scarica_storico.py raw
-python ricerca/prepara_dati.py raw npy
-python ricerca/costruisci_dataset.py npy ds
-python ricerca/confronta.py ds      # scelta del mercato, su novembre
-python ricerca/migliora_btc.py ds   # scelta del modello, su novembre
-python ricerca/addestra.py ds
-python ricerca/esame.py ds
-python -m pytest
+uv sync --locked --group ricerca
+uv run --group ricerca python ricerca/scarica_storico.py raw
+uv run --group ricerca python ricerca/prepara_dati.py raw npy
+uv run --group ricerca python ricerca/costruisci_dataset.py npy ds
+uv run --group ricerca python ricerca/confronta.py ds      # scelta del mercato, su novembre
+uv run --group ricerca python ricerca/migliora_btc.py ds   # scelta del modello, su novembre
+uv run --group ricerca python ricerca/addestra.py ds
+uv run --group ricerca python ricerca/esame.py ds
+uv run --group ricerca python -m pytest
 ```
