@@ -1,15 +1,17 @@
 # AI-Forcasting
 
-Ogni minuto il programma prevede se **Bitcoin (BTC/USDT)** sarà più alto o più basso 60 secondi dopo, e verifica la previsione dal vivo. Usa solo dati gratuiti e **soldi virtuali**: non invia ordini.
+Ogni minuto il programma prevede se **Bitcoin (BTC/USDT)** sarà più alto o più basso tra **1, 15 e 60 minuti**, e verifica ogni previsione dal vivo. I tre orizzonti girano insieme: nella pagina si clicca su uno per vederne grafici e portafoglio. Usa solo dati gratuiti e **soldi virtuali**: non invia ordini.
 
 ## Avvio (Windows)
 
 Doppio clic su `avvia.bat`: si apre `http://localhost:8000`. Python non va installato a mano: se ne occupa [uv](https://docs.astral.sh/uv/), e se uv manca `avvia.bat` propone di installarlo.
 Su altri sistemi, con uv installato: `uv run --locked --no-dev python -m predittore.live`.
 
-I risultati si accumulano in `dati_live/previsioni.csv` e ripartono da dove erano rimasti.
+I risultati si accumulano in `dati_live/` (`previsioni.csv`, `previsioni_15.csv`, `previsioni_60.csv`, `confronto.csv`, `rapido.csv`) e ripartono da dove erano rimasti.
 
-## Risultati dell'esame (1-23 dicembre 2026, mai visto dal modello)
+## Risultati a 1 minuto (esame 1-23 dicembre 2026, mai visto dal modello)
+
+Numeri del primo modello, senza USDC. Quello che guida ora è descritto in "Mercato calmo o agitato".
 
 | Domanda | Risposta |
 |---|---|
@@ -30,12 +32,67 @@ I risultati si accumulano in `dati_live/previsioni.csv` e ripartono da dove eran
 
 **In parole semplici:** il segnale esiste ma è molto più piccolo delle commissioni. La regola lenta ha guadagnato in un mese in cui Bitcoin è sceso del 21%: stare sempre al ribasso avrebbe reso 119,91 €, quindi non è una prova di abilità. Provata anche l'idea di usare il segnale per scegliere il momento di un acquisto già deciso: nessun vantaggio misurabile (-0,18 ± 0,47 punti base).
 
+## Risultati a 15 e 60 minuti (stesso esame, 1-23 dicembre 2026)
+
+| | 1 minuto | 15 minuti | 60 minuti |
+|---|---|---|---|
+| Previsioni giuste (intervallo 95%) | 51,2% (50,7-51,6%) | 51,8% (50,5-53,3%) | 49,3% (46,9-51,7%) |
+| Quando è molto sicuro | 57,8% (54,2-60,7%) | 54,0% (50,4-57,8%) | 59,6% (51,1-67,5%) |
+| Guadagno medio per previsione, prima dei costi | 0,002% | 0,004% | -0,048% |
+| Movimento tipico del prezzo | - | 0,19% | 0,40% |
+| 100 € a ogni scadenza, senza commissioni | 181,62 € | 95,67 € | 88,50 € |
+| 100 € a ogni scadenza, commissioni 0,10% | 0,00 € | 26,22 € | 56,46 € |
+
+**In parole semplici:** nessuno dei due è profittevole. A 15 minuti c'è un piccolo segnale: 52,2% anche su settembre-novembre, con modelli che non avevano visto quei mesi. Ma a dicembre ha detto "scende" il 78% delle volte in un mese di ribasso, e il vantaggio su chi dice sempre "scende" (+0,5 punti, da -0,9 a +1,8) non è dimostrato. A 60 minuti non ha battuto il caso; il 59,6% "molto sicuro" viene da pochi episodi e in settembre-novembre era solo 51,9%.
+
+Le previsioni si rinnovano ogni minuto, quindi si sovrappongono: 60 previsioni a 60 minuti valgono circa come una sola indipendente. La pagina mostra entrambi i conteggi. Dettagli in `risultati/prova_orizzonti.json` e `risultati/esame_orizzonti.json`.
+
+## Mercato calmo o agitato (1 minuto)
+
+La precisione dipende soprattutto dalla calma del mercato. La pagina mostra un semaforo, basato su quanto si muove di solito Bitcoin in un minuto (ultima mezz'ora):
+
+| Mercato | Movimento tipico | Minuti | Giuste, senza USDC | Giuste, con USDC |
+|---|---|---|---|---|
+| Calmo | meno di 0,02% | 22% | 58,4% | 59,2% |
+| Normale | 0,02-0,05% | 56% | 53,9% | 54,1% |
+| Agitato | 0,05% o più | 22% | 52,1% | 51,9% |
+
+Prova su settembre-novembre 2026, sempre con modelli che non avevano visto il mese giudicato. Dal 16 novembre i minuti calmi sono quasi spariti, quindi il semaforo va confermato dal vivo. Anche nei minuti calmi il guadagno medio (circa 0,003%) resta molto sotto le commissioni.
+
+**Modello "con USDC":** guarda anche il prezzo di Bitcoin in USDC, perché BTC/USDT a volte resta un attimo indietro e poi lo rincorre. Guida le previsioni a 1 minuto e il portafoglio; quello senza USDC resta a confronto in `dati_live/confronto.csv` (colonna `attuale`) e subentra se mancano i dati in USDC.
+
+| Giuste a 1 minuto | Senza USDC | Con USDC | Differenza |
+|---|---|---|---|
+| Marzo-maggio 2026, conferma su mesi mai usati | 53,3% | 53,9% | +0,6 ± 0,15 |
+| Settembre-novembre 2026 | 54,3% | 54,6% | +0,2 ± 0,1 |
+| 1-23 dicembre 2026 | 51,2% | 51,5% | +0,3 ± 0,2 |
+
+**Prova di velocità:** la simulazione entra un secondo dopo la previsione. Sui dati storici entrare subito varrebbe 0,6-0,7 punti in più. Una volta al minuto il programma chiede alla borsa il prezzo appena la previsione è pronta, e la pagina confronta i due casi sugli stessi minuti (`dati_live/rapido.csv`).
+
+**Libro ordini:** una riga al secondo per BTC/USDT e BTC/USDC (prezzi migliori e quantità in attesa) in `dati_live/libro/`, compressa e scritta una volta al minuto. Serve a capire, dopo qualche settimana, se aiuta davvero a 60 secondi. Per eliminarla basta cancellare la cartella.
+
+Provati senza un vantaggio che giustifichi la complicazione: futures Binance (+0,2 punti), Coinbase, profondità dei futures, orario, flussi di denaro, più storia. I numeri della tabella sono in `risultati/prova_usdc.json`.
+
+## Take profit e stop loss a 15 e 60 minuti
+
+Provate 49 combinazioni per orizzonte, con soglie che si allargano quando il mercato è agitato e uscita comunque alla scadenza. Scelte su settembre-ottobre, conferma su novembre (dicembre non usato). Qui le previsioni di direzione, con stop loss alla distanza che il prezzo percorre di solito entro la scadenza:
+
+| Novembre 2026 | 15 min, solo scadenza | 15 min, stop loss | 60 min, solo scadenza | 60 min, stop loss |
+|---|---|---|---|---|
+| Guadagno medio per operazione, prima dei costi | 0,004% | 0,006% | 0,010% | 0,008% |
+| Perdita nell'1% dei casi peggiori, almeno | 0,91% | 0,57% | 1,79% | 1,07% |
+| 100 € senza commissioni | 106,4 € | 107,0 € | 111,4 € | 104,0 € |
+| 100 € con commissioni 0,10% | 0,3 € | 0,3 € | 26,5 € | 24,7 € |
+
+**In parole semplici:** lo stop loss taglia di circa il 40% le perdite peggiori, ma non crea guadagno: le differenze di guadagno medio rientrano nel caso. Il take profit stretto peggiora, perché ferma le poche operazioni che vanno molto bene. Un modello addestrato direttamente sull'esito con le soglie non fa meglio. Entrare e uscire costa 0,20%, almeno 20 volte il guadagno medio. Qui ogni operazione si chiude sempre alla scadenza, quindi paga più commissioni dei portafogli della pagina. Dettagli in `risultati/soglie_*.json`.
+
 ## Come funziona
 
 1. Riceve ogni secondo prezzo, volumi e acquisti/vendite di 6 criptovalute (BTC, ETH, SOL, XRP, DOGE, BNB): spesso una si muove un attimo prima delle altre.
 2. Ne ricava 173 indicatori, normalizzati sulla volatilità del momento.
 3. Due modelli LightGBM votano insieme: uno stima la direzione, l'altro l'ampiezza.
-4. Il prezzo di ingresso è quello di un secondo **dopo** la previsione, come succederebbe davvero.
+4. Gli stessi indicatori alimentano altre due coppie di modelli, per 15 e 60 minuti. I loro portafogli decidono solo allo scoccare del quarto d'ora o dell'ora.
+5. Il prezzo di ingresso è quello di un secondo **dopo** la previsione, come succederebbe davvero.
 
 ## Limiti da conoscere
 
@@ -62,6 +119,14 @@ uv run --group ricerca python ricerca/confronta.py ds      # scelta del mercato,
 uv run --group ricerca python ricerca/migliora_btc.py ds   # scelta del modello, su novembre
 uv run --group ricerca python ricerca/addestra.py ds
 uv run --group ricerca python ricerca/esame.py ds
+uv run --group ricerca python ricerca/usdc.py npy ds scegli          # modello con USDC, senza dicembre
+uv run --group ricerca python ricerca/usdc.py npy ds addestra
+uv run --group ricerca python ricerca/esame_usdc.py npy ds
+uv run --group ricerca python ricerca/orizzonti.py npy ds scegli     # 15 e 60 minuti, senza dicembre
+uv run --group ricerca python ricerca/orizzonti.py npy ds addestra
+uv run --group ricerca python ricerca/orizzonti.py npy ds esame
+uv run --group ricerca python ricerca/soglie.py npy ds scegli        # take profit e stop loss, senza dicembre
+uv run --group ricerca python ricerca/soglie.py npy ds conferma
 uv run --group ricerca python -m pytest
 ```
 

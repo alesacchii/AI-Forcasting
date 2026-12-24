@@ -11,20 +11,25 @@ import csv, json, os, time
 import numpy as np
 from .features import SYMBOLS, LOOKBACK, compute
 from .portafoglio import Strategie
+from .usdc import USDC
 
 RIF = "BTCUSDT"
+STORIA_RIF = 3 * 3600 + 120   # secondi di prezzo tenuti per il grafico a 60 minuti
 
 
 class Motore:
-    def __init__(self, modello, cartella=None):
-        self.m, self.dir = modello, cartella
-        self.righe = {s: {} for s in SYMBOLS}
-        self.ultimo = {s: 0 for s in SYMBOLS}
+    def __init__(self, modello, cartella=None, orizzonti=(), confronto=None, rapido=None):
+        self.m, self.dir, self.orizzonti = modello, cartella, orizzonti   # orizzonti: 15 e 60 minuti
+        self.confronto, self.rapido = confronto, rapido   # semaforo e modelli con/senza USDC; prova di ingresso immediato
+        if confronto: self.m = confronto.m                # guida il modello con USDC
+        self.nome = "usdc" if confronto else "base"
+        self.righe = {s: {} for s in SYMBOLS + [USDC]}
+        self.ultimo = {s: 0 for s in SYMBOLS + [USDC]}
         self.pronto = False
         self.fatto = 0            # ultimo minuto gia' previsto
         self.attesa = None        # previsione che aspetta il prezzo di ingresso
         self.aperta = None        # previsione che aspetta la verifica
-        self.S = Strategie(modello.cfg)
+        self.S = Strategie(self.m.cfg)
         self.storia, self.curva, self.prezzo0 = [], [], None
         self.conta = dict(tutte=[0, 0], alta=[0, 0], pari=0, scartate=0)
         if cartella:
@@ -37,7 +42,7 @@ class Motore:
         if not self.pronto: return
         b = self.ultimo[RIF]
         if sym == RIF and self.attesa and b > self.attesa["e"]: self._ingresso()
-        e = (min(self.ultimo.values()) + 1) // 60 * 60 - 1
+        e = (min(v for v in self.ultimo.values() if v) + 1) // 60 * 60 - 1
         if e > self.fatto: self._prevedi(e)
 
     def forza(self):
@@ -64,21 +69,32 @@ class Motore:
     def _prevedi(self, e):
         self.fatto = e; t0 = time.perf_counter()
         try:
-            X = compute({s: self._matrice(s, e) for s in SYMBOLS}, [LOOKBACK - 1], [e])
+            M = {s: self._matrice(s, e) for s in SYMBOLS}; X = compute(M, [LOOKBACK - 1], [e])
         except ValueError:
             self.conta["scartate"] += 1; return
-        s = float(self.m.punteggio(X)[0]); acc, bps = self.m.fiducia(s)
+        m, s = self.confronto.prevedi(e, X, M[RIF], self._usdc(e)) if self.confronto else (self.m, float(self.m.punteggio(X)[0]))
+        acc, bps = m.fiducia(s)
         tardi = self.ultimo[RIF] > e
-        self.attesa = dict(e=e, s=s, su=s > 0, fiducia=acc, bps=bps, alta=abs(s) >= self.m.cfg["soglia_alta"],
+        self.attesa = dict(e=e, s=s, su=s > 0, fiducia=acc, bps=bps, alta=abs(s) >= m.cfg["soglia_alta"],
                            tardi=tardi, calcolo_ms=round((time.perf_counter() - t0) * 1e3, 1))
+        for o in self.orizzonti: o.prevedi(X, e, tardi)
         if tardi: self._ingresso()
-        for R in self.righe.values():
-            for k in [k for k in R if k < e - LOOKBACK - 120]: del R[k]
+        for nome, R in self.righe.items():
+            for k in [k for k in R if k < e - (STORIA_RIF if nome == RIF else LOOKBACK + 120)]: del R[k]
+
+    def _usdc(self, e):
+        if self.ultimo[USDC] < e - 30: return None      # mercato fermo o assente: guida il modello senza USDC
+        try: return self._matrice(USDC, e)
+        except ValueError: return None
 
     def _prezzo(self, sec):
         R = self.righe[RIF]
         while sec not in R: sec -= 1
         return float(R[sec][0])
+
+    def _prezzo_o_niente(self, sec):
+        """Per le scadenze lunghe: tollera pochi secondi mancanti, non un buco di connessione."""
+        return next((float(self.righe[RIF][k][0]) for k in range(sec, sec - 6, -1) if k in self.righe[RIF]), None)
 
     def _ingresso(self):
         n, self.attesa = self.attesa, None
@@ -96,11 +112,14 @@ class Motore:
                 for k in ["tutte"] + ["alta"] * v["alta"]:
                     self.conta[k][0] += ok; self.conta[k][1] += 1
             self.storia = (self.storia + [v])[-1440:]
+            if self.confronto: self.confronto.verifica(v)
+            if self.rapido: self.rapido.verifica(v)
         if self.prezzo0 is None: self.prezzo0 = p
         self.S.decidi(n["s"], n["bps"])
         self.curva = (self.curva + [[n["e"] + 1] + [q.valore for q in self.S.p.values()] + [100 * p / self.prezzo0]])[-10080:]
         self.aperta = n
         if self.dir: self._salva(v)
+        for o in self.orizzonti: o.ingresso(self._prezzo_o_niente)
 
     # ---- memoria su disco
     def _salva(self, v):
@@ -110,7 +129,7 @@ class Motore:
                 w = csv.DictWriter(h, sorted(v));
                 if nuovo: w.writeheader()
                 w.writerow(v)
-        d = dict(storia=self.storia[-300:], curva=self.curva, conta=self.conta, prezzo0=self.prezzo0,
+        d = dict(modello=self.nome, storia=self.storia[-300:], curva=self.curva, conta=self.conta, prezzo0=self.prezzo0,
                  ema=self.S.ema, var=self.S.var, p={k: [q.valore, q.ordini] for k, q in self.S.p.items()})
         f = os.path.join(self.dir, "stato.json")
         with open(f + ".tmp", "w") as h: json.dump(d, h)
@@ -121,6 +140,8 @@ class Motore:
         if not os.path.exists(f): return
         d = json.load(open(f))
         self.storia, self.curva, self.conta, self.prezzo0 = d["storia"], d["curva"], d["conta"], d["prezzo0"]
+        if d.get("modello", "base") != self.nome:       # la precisione dal vivo riparte: riguarda il modello che guida
+            self.conta = dict(tutte=[0, 0], alta=[0, 0], pari=0, scartate=0)
         self.S.ema, self.S.var = d["ema"], d["var"]
         for k, (v, o) in d["p"].items(): self.S.p[k].valore, self.S.p[k].ordini = v, o  # si riparte senza posizioni
 
@@ -128,6 +149,10 @@ class Motore:
         R = self.righe[RIF]; b = self.ultimo[RIF]
         return dict(ora=b, pronto=self.pronto, prezzo=R[b][0] if b in R else None,
                     prezzi=[[k, R[k][0]] for k in range(b - 1800, b + 1, 5) if k in R],
+                    prezzi_lunghi=[[k, R[k][0]] for k in range(b - 10800, b + 1, 20) if k in R],
+                    lunghi=[o.stato() for o in self.orizzonti], prova=self.m.cfg.get("prova"),
+                    calma=self.confronto.stato() if self.confronto else None,
+                    rapido=self.rapido.stato() if self.rapido else None,
                     attuale=self.attesa or self.aperta, storia=self.storia[-60:], conta=self.conta,
                     nomi=dict(self.S.NOMI, compra_e_tieni="Compra Bitcoin e tieni"),
                     ordini={k: q.ordini for k, q in self.S.p.items()},
