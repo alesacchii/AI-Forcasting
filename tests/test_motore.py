@@ -11,7 +11,7 @@ from predittore.motore import Motore
 from predittore.orizzonti import carica
 from predittore.rapido import Rapido
 from predittore.ricontrollo import Ricontrollo
-from predittore.portafoglio import Portafoglio, RegoleLunghe
+from predittore.portafoglio import Portafoglio, RegoleLunghe, Strategie
 from predittore.versioni import registro
 
 T0 = 1_796_083_200
@@ -382,3 +382,21 @@ def test_lighter_messaggi():
     L = Lighter(modello=SegnaleFinto()); d = dict(type="update/trade", trades=[x(2, 300, "99.0", False), x(1, 200, "100.0", True)], liquidation_trades=[x(3, 400, "50", False, "liquidation")])
     L.messaggio(dict(type="connected")); L.messaggio(d); L.messaggio(d)           # il secondo invio e' un doppione
     assert (L.ask, L.bid) == (100, 99) and L.sec[T0][2:] == [.5, 1, 0, 49.5]
+
+
+def test_attendi():
+    """Con un segnale debole resta fuori e non paga; con uno forte opera. Chi aveva gia' uno stato salvato non perde il grafico."""
+    s = Strategie(dict(lenta=dict(emivita_min=120, soglia=1.0)))
+    s.decidi(.2, 0, False); s.minuto(.01)
+    assert s.p["attendi"].valore == 100 and s.p["attendi"].ordini == 0
+    s.decidi(-2, 0, True); s.minuto(-.01); s.decidi(.1, 0, False); s.minuto(.05)
+    assert s.p["attendi"].valore == pytest.approx(100 * .999 * 1.01 * .999) and s.p["attendi_senza_costi"].valore == pytest.approx(101)
+
+
+def test_stato_salvato_prima_di_attendi(tmp_path):
+    vecchie = ("senza_costi", "con_costi", "lenta", "prudente")
+    json.dump(dict(modello="base", storia=[], curva=[[T0, 1.0, 2.0, 3.0, 4.0, 5.0]], conta=dict(tutte=[0, 0], alta=[0, 0], pari=0, scartate=0), prezzo0=1.0,
+                   ema=0.0, var=1.0, p={k: [i + 1.0, 7] for i, k in enumerate(vecchie)}), open(tmp_path / "stato.json", "w"))
+    m = Motore(Modello(), str(tmp_path)); r = dict(zip([*m.S.NOMI, "compra_e_tieni"], m.curva[0][1:]))
+    assert r == dict(senza_costi=1, con_costi=2, attendi_senza_costi=100, attendi=100, lenta=3, prudente=4, compra_e_tieni=5)
+    assert m.S.p["lenta"].valore == 3 and m.S.p["attendi"].valore == 100

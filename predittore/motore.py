@@ -172,7 +172,7 @@ class Motore:
                 self.prestazioni.aggiungi(m.id, v["e"], q[k], v["mossa_bps"], abs(q[k]) >= m.cfg["soglia_alta"])
             if self.rapido: self.rapido.verifica(v)
         if self.prezzo0 is None: self.prezzo0 = p
-        self.S.decidi(n["s"], n["bps"])
+        self.S.decidi(n["s"], n["bps"], n["alta"])
         self.curva = (self.curva + [[n["e"] + 1] + [q.valore for q in self.S.p.values()] + [100 * p / self.prezzo0]])[-10080:]
         self.aperta = n
         if self.dir: self._salva(v)
@@ -201,6 +201,9 @@ class Motore:
         if d.get("modello", "base") != self.nome:       # la precisione dal vivo riparte: riguarda il modello che guida
             self.conta = dict(tutte=[0, 0], alta=[0, 0], pari=0, scartate=0)
         self.S.ema, self.S.var = d["ema"], d["var"]
+        nuove = [i for i, k in enumerate(self.S.p) if k not in d["p"]]      # regole nate dopo: 100 euro e grafico piatto fino a qui
+        for r in self.curva:
+            for i in nuove: r.insert(i + 1, 100.0)
         for k, (v, o) in d["p"].items(): self.S.p[k].valore, self.S.p[k].ordini = v, o  # si riparte senza posizioni
 
     def stato(self):

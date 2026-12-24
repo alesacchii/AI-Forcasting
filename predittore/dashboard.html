@@ -2,8 +2,8 @@
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bitcoin tra 1, 15 e 60 minuti</title>
 <style>
-:root{color-scheme:light;--bg:#f6f6f4;--s:#fff;--t:#191919;--t2:#666;--g:#e4e4e2;--c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600;--c5:#ee7fac;--ok:#008a17;--no:#dc3c3d}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111;--s:#191919;--t:#efefef;--t2:#9c9c9c;--g:#333;--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05;--c5:#e24d8b;--ok:#0aac23;--no:#eb6263}}
+:root{color-scheme:light;--bg:#f6f6f4;--s:#fff;--t:#191919;--t2:#666;--g:#e4e4e2;--c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600;--c5:#ee7fac;--c6:#8a63d2;--c7:#8c8c8c;--ok:#008a17;--no:#dc3c3d}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111;--s:#191919;--t:#efefef;--t2:#9c9c9c;--g:#333;--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05;--c5:#e24d8b;--c6:#a583e6;--c7:#8c8c8c;--ok:#0aac23;--no:#eb6263}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 system-ui,sans-serif}
 main{max-width:1080px;margin:auto;padding:24px 16px;display:grid;gap:16px}
 header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px}h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 2px}
@@ -22,7 +22,7 @@ details{margin-top:10px}summary{cursor:pointer;font-size:14px}
 <header><h1>Bitcoin tra 1, 15 e 60 minuti</h1><span class="k" id="st" role="status">Collegamento in corso</span></header>
 <div class="top" id="carte" role="group" aria-label="Scegli l'orizzonte da vedere nei grafici"></div>
 <section><h2>Quale orizzonte funziona meglio?</h2><div class="k">"In prova" = 1-23 dicembre 2026, giorni che i modelli non avevano mai visto. Per guadagnare davvero, il guadagno medio deve superare lo 0,20% che costa entrare e uscire.</div>
-<div class="sc"><table><thead><tr><th>Orizzonte</th><th>Giuste in prova</th><th>Giuste dal vivo</th><th>Se molto sicuro, in prova</th><th>Se molto sicuro, dal vivo</th><th>Guadagno medio in prova</th></tr></thead><tbody id="cf"></tbody></table></div></section>
+<div class="sc"><table><thead><tr><th>Orizzonte</th><th>Tutte, in prova</th><th>Tutte, dal vivo</th><th>Solo quando opera, in prova</th><th>Solo quando opera, dal vivo</th><th>Guadagno medio di tutte, in prova</th></tr></thead><tbody id="cf"></tbody></table></div></section>
 <section id="sc" hidden><h2>Il mercato è calmo o agitato?</h2><div class="k" id="sm"></div>
 <div class="sc"><table><thead><tr><th>Mercato</th><th>Con USDC, in prova</th><th>Senza USDC, in prova</th><th>Con USDC, dal vivo</th><th>Senza USDC, dal vivo</th><th>Minuti dal vivo</th></tr></thead><tbody id="tc"></tbody></table></div>
 <div class="k">Previsioni a 1 minuto. "In prova" = settembre-novembre 2026, mesi che i modelli non avevano visto. Il modello "con USDC" guarda anche il prezzo di Bitcoin in USDC: guida previsioni e portafoglio. Quello senza resta a confronto.</div><p class="k" id="rp" style="margin:10px 0 0"></p></section>
@@ -35,7 +35,7 @@ details{margin-top:10px}summary{cursor:pointer;font-size:14px}
 <section id="sr" hidden><h2>Meglio aspettare la fine del minuto o ricontrollare?</h2><div class="k" id="ra"></div>
 <div class="sc"><table class="wrap"><thead><tr><th>Regola</th><th>In prova</th><th>Dal vivo</th><th>Dal vivo, commissioni 0,10%</th><th>Chiuse dal vivo</th><th>Operazione aperta</th></tr></thead><tbody id="tr"></tbody></table></div>
 <div class="k">Centesimi guadagnati in media da un'operazione di 100 €, senza commissioni tranne dove indicato. Entrare e uscire allo 0,10% costa 20 centesimi. La media conta solo le operazioni chiuse; quella aperta è a parte, senza commissioni. "In prova" = giugno-agosto 2026, mesi che il modello di prova non aveva visto. Ogni 5 secondi la previsione viene rifatta con i dati più recenti. Nessun ordine reale.</div></section>
-<section><h2 id="tpz">Prezzo di Bitcoin</h2><div class="k">I triangoli sono le previsioni: in su o in giù. Verde pieno = giusta, rosso vuoto = sbagliata, grigio = in attesa o non valida.</div><div class="plot" id="pz"></div></section>
+<section><h2 id="tpz">Prezzo di Bitcoin</h2><div class="k">I triangoli sono le previsioni: in su o in giù. I puntini grigi sono i minuti in cui ha detto "attendi". Verde pieno = giusta, rosso vuoto = sbagliata, grigio = in attesa o non valida.</div><div class="plot" id="pz"></div></section>
 <section><h2 id="tpf">100 € virtuali</h2><div class="k">Nessun ordine reale. "Allo scoperto" (guadagnare quando scende) è un'ipotesi della simulazione.<span id="att"></span></div><div class="leg" id="leg"></div><div class="plot" id="pf"></div>
 <div class="sc"><table class="wrap"><thead><tr><th>Regola</th><th>Valore</th><th>Ordini</th></tr></thead><tbody id="tp"></tbody></table></div></section>
 <section><h2 id="ttb">Ultime previsioni</h2><div class="sc"><table><thead><tr><th>Ora</th><th>Modello</th><th>Previsione</th><th>Fiducia</th><th>Movimento reale</th><th>Esito</th></tr></thead><tbody id="tb"></tbody></table></div></section>
@@ -51,7 +51,7 @@ function linee(id,serie,mk,fmt){           // serie:[{nome,col,pt:[[t,v]]}]
  for(let v=Math.ceil(a/st)*st;v<b;v+=st)h+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--g)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${fmt(v,st)}</text>`;
  for(let i=0;i<4;i++){const t=xs[0]+(xs.at(-1)-xs[0])*i/3;h+=`<text x="${x(t)}" y="${H-4}" text-anchor="${i==0?'start':i==3?'end':'middle'}">${ora(t)}</text>`}
  for(const s of serie)h+=`<path d="M${s.pt.map(p=>x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join('L')}" fill="none" stroke="${s.col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
- for(const q of mk||[]){const X=x(q.t),Y=y(q.v)+(q.su?12:-12),d=q.su?-5:5;if(X<L)continue;h+=`<path d="M${X-5},${Y-d}L${X+5},${Y-d}L${X},${Y+d}Z" fill="${q.pieno?q.col:'var(--s)'}" stroke="${q.col}" stroke-width="1.5"/>`}
+ for(const q of mk||[]){const X=x(q.t),Y=y(q.v)+(q.su?12:-12),d=q.su?-5:5;if(X<L)continue;if(q.attendi){h+=`<circle cx="${X}" cy="${y(q.v)}" r="2" fill="var(--t2)"/>`;continue}h+=`<path d="M${X-5},${Y-d}L${X+5},${Y-d}L${X},${Y+d}Z" fill="${q.pieno?q.col:'var(--s)'}" stroke="${q.col}" stroke-width="1.5"/>`}
  h+=`<line class="cr" y1="${T}" y2="${H-B}" stroke="var(--t2)" visibility="hidden"/>`;
  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}">${h}</svg><div class="tip"></div>`;
  const mostra=px=>{const t=xs[0]+(px-L)/(W-L-R)*(xs.at(-1)-xs[0]);let i=xs.findIndex(v=>v>=t);if(i<0)i=xs.length-1;const c=box.querySelector('.cr'),q=box.querySelector('.tip'),X=x(xs[i]);
@@ -66,9 +66,9 @@ function manca(s){return s<90?s+' s':Math.ceil(s/60)+' min'}
 function vivo(c,m){if(!c[1])return'nessuna ancora verificata';const i=Math.floor(c[1]/m);return`${c[0]} su ${c[1]}`+(m>1?`, ma solo ${i} indipendenti`:'')+(i<1000?': poche per giudicare':'')}
 $('carte').onclick=e=>{const b=e.target.closest('button');if(!b)return;scelto=+b.dataset.m;history.replaceState(null,'','#'+scelto);for(const k in hov)delete hov[k];if(D)disegna(D)};
 function carta(o,d){const n=o.attuale,m=o.minuti,caso=o.prova&&o.prova.tutte.da<.5,fine=n&&n.e+1+m*60;
- return[`Tra ${quanti(m)}`+(n?` · alle ${ora(fine)}`:''),n?(n.su?'▲ Sale':'▼ Scende'):'…',
-  n?`Fiducia ${pc(n.fiducia)}${caso?', ma in prova non ha battuto il caso':n.alta&&n.fiducia>=.53?' (alta)':n.fiducia<.52?', quasi una moneta':''} · verifica tra ${manca(Math.min(m*60,Math.max(0,fine-d.ora)))}`:'Arriva allo scoccare del minuto',
-  quota(o.conta.tutte),vivo(o.conta.tutte,m)]}
+ return[`Tra ${quanti(m)}`+(n?` · alle ${ora(fine)}`:''),n?(!n.alta?'● Attendi':n.su?'▲ Sale':'▼ Scende'):'…',
+  n?!n.alta?`Movimento non definito: ${n.su?'sale':'scende'} con fiducia ${pc(n.fiducia)}, troppo poco per operare`:`Fiducia ${pc(n.fiducia)}${caso?', ma in prova non ha battuto il caso':n.fiducia<.52?', quasi una moneta':''} · verifica tra ${manca(Math.min(m*60,Math.max(0,fine-d.ora)))}`:'Arriva allo scoccare del minuto',
+  quota(o.conta.alta),vivo(o.conta.alta,m)+` · ha atteso ${(o.conta.tutte[1]-o.conta.alta[1]).toLocaleString('it-IT')} volte`]}
 const LR={minuto:'Decide ogni minuto, solo se il movimento atteso è alto',cinque:'La stessa, ma decide ogni 5 secondi',quarto:'Decide ogni 15 minuti, soglia più bassa'};
 function lighter(l){$('sl').hidden=!l;if(!l)return;
  $('la').textContent=l.guasto?`Le regole su Lighter sono ferme per un errore (${l.guasto}). Il resto del programma continua.`:!l.collegato?'Lighter non è raggiungibile: riprovo da solo, il resto del programma continua.':l.manca==null?'Collegato, aspetto i primi scambi.':l.manca?`Raccolgo un'ora di scambi prima di iniziare: mancano ${Math.ceil(l.manca/60)} minuti.`:l.atteso==null?'Aspetto la prima previsione.':`Movimento atteso adesso: ${l.atteso>0?'+':''}${f(l.atteso/100,4)}%.`;
@@ -88,19 +88,19 @@ function versioni(L){$('sv').hidden=!L;if(!L)return;const j=JSON.stringify(L);if
  $('tv').innerHTML=L.map(m=>{const p=(m.prove||[])[0],v=m.vivo||{n:0};return`<tr><td><b>${esc(m.id)}</b> (${m.ruolo})<br><span class="k">${esc(m.nome||'Modello cambiato senza registrarlo')}</span></td><td>${m.addestrato?m.addestrato.split(' / ').map(data).join(' - '):'–'}</td><td>${p?pc(p.giuste):'–'}</td><td>${p?perc(p.bps):'–'}</td><td>${quota([v.giuste,v.n])}</td><td>${v.n?perc(v.somma_bps/v.n):'–'}</td><td>${v.n.toLocaleString('it-IT')}</td></tr>`}).join('');
  $('tw').innerHTML=L.flatMap(m=>(m.prove||[]).map(p=>`<tr><td>${esc(m.id)}</td><td>${esc(p.periodo)}</td><td>${esc(p.addestrato)}</td><td>${pc(p.giuste)}</td><td>${perc(p.bps)}</td><td>${p.n?p.n.toLocaleString('it-IT'):'–'}</td></tr>`)).join('')}
 function disegna(d){calma(d.calma);rapido(d.rapido);versioni(d.modelli);ricontrollo(d.ricontrollo);lighter(d.lighter);const O=orizzonti(d);let o=O.find(q=>q.minuti==scelto)||O[0];
- const box=$('carte');if(box.children.length!=O.length)box.innerHTML=O.map(q=>`<button class="card" data-m="${q.minuti}"><span class="k"></span><span class="dir"></span><span class="k"></span><span class="k due"><b></b> giuste dal vivo<br><span></span></span></button>`).join('');
+ const box=$('carte');if(box.children.length!=O.length)box.innerHTML=O.map(q=>`<button class="card" data-m="${q.minuti}"><span class="k"></span><span class="dir"></span><span class="k"></span><span class="k due"><b></b> giuste dal vivo quando opera<br><span></span></span></button>`).join('');
  O.forEach((q,i)=>{const b=box.children[i],t=carta(q,d),el=[b.children[0],b.children[1],b.children[2],b.querySelector('b'),b.querySelector('.due span')];
   el.forEach((x,j)=>{if(x.textContent!==t[j])x.textContent=t[j]});b.setAttribute('aria-pressed',q===o)});
  $('cf').innerHTML=O.map(q=>{const p=q.prova;return`<tr><td>${quanti(q.minuti)}</td><td>${p?pc(p.tutte.acc):'–'}</td><td>${quota(q.conta.tutte)}</td><td>${p?pc(p.alta.acc):'–'}</td><td>${quota(q.conta.alta)}</td><td>${p?(p.bps>0?'+':'')+f(p.bps/100,3)+'%':'–'}</td></tr>`}).join('');
  const m=o.minuti,di=`previsione a ${quanti(m)}`,fin={1:30,15:60}[m]||180;
  const pr=m==1?d.prezzi:d.prezzi_lunghi.filter(q=>q[0]>=d.ora-fin*60);
  $('tpz').textContent=`Prezzo di Bitcoin, ${fin==180?'ultime 3 ore':fin==60?'ultima ora':'ultimi 30 minuti'}, con le previsioni a ${quanti(m)}`;$('tpf').textContent=`100 € virtuali con la ${di}`;$('att').textContent=m>1&&!Object.values(o.ordini).some(v=>v)?` Si parte alle ${ora(Math.ceil((d.ora+1)/60/m)*60*m)}.`:'';$('ttb').textContent=`Ultime previsioni a ${quanti(m)} verificate`;
- linee('pz',[{nome:'Prezzo ($)',col:'var(--c1)',pt:pr}],o.segni.map(s=>({t:s.e+1,v:s.prezzo,su:s.su,pieno:s.esito!='sbagliata',col:s.esito=='giusta'?'var(--ok)':s.esito=='sbagliata'?'var(--no)':'var(--t2)'})),(v,s)=>f(v,s<1?2:0));
+ linee('pz',[{nome:'Prezzo ($)',col:'var(--c1)',pt:pr}],o.segni.map(s=>({t:s.e+1,v:s.prezzo,su:s.su,attendi:!s.alta,pieno:s.esito!='sbagliata',col:s.esito=='giusta'?'var(--ok)':s.esito=='sbagliata'?'var(--no)':'var(--t2)'})),(v,s)=>f(v,s<1?2:0));
  const K=Object.keys(o.nomi),S=K.map((k,i)=>({nome:o.nomi[k],col:`var(--c${i+1})`,pt:o.curva.map(r=>[r[0],r[i+1]])}));
  $('leg').innerHTML=S.map(s=>`<span><i style="background:${s.col}"></i>${s.nome}</span>`).join('');linee('pf',S,null,(v,s)=>f(v,s<.01?3:s<1?2:0)+' €');
  const u=o.curva.at(-1);$('tp').innerHTML=u?K.map((k,i)=>`<tr><td>${o.nomi[k]}</td><td>${f(u[i+1])} €</td><td>${o.ordini[k]??1}</td></tr>`).join(''):'';
- const E={giusta:'✓ Giusta',sbagliata:'✗ Sbagliata',pari:'= Prezzo fermo',scartata:'Non valida'};
- $('tb').innerHTML=o.storia.slice(-15).reverse().map(s=>`<tr><td>${ora(s.e+1)}</td><td>${esc(s.modello||'–')}</td><td>${s.su?'▲ Sale':'▼ Scende'}</td><td>${pc(s.fiducia)}</td><td>${s.mossa_bps==null?'–':(s.mossa_bps>0?'+':'')+f(s.mossa_bps/100,3)+'%'}</td><td>${E[s.esito]}</td></tr>`).join('')||'<tr><td colspan="6">La prima verifica arriva quando scade la prima previsione.</td></tr>'}
+ const E={giusta:'✓ Giusta',sbagliata:'✗ Sbagliata',pari:'= Prezzo fermo',scartata:'Non valida'},A={giusta:'Attesa (era giusta)',sbagliata:'Attesa (era sbagliata)'};
+ $('tb').innerHTML=o.storia.slice(-15).reverse().map(s=>`<tr><td>${ora(s.e+1)}</td><td>${esc(s.modello||'–')}</td><td>${s.alta?s.su?'▲ Sale':'▼ Scende':`● Attendi (${s.su?'▲':'▼'})`}</td><td>${pc(s.fiducia)}</td><td>${s.mossa_bps==null?'–':(s.mossa_bps>0?'+':'')+f(s.mossa_bps/100,3)+'%'}</td><td>${!s.alta&&s.esito in A?A[s.esito]:E[s.esito]}</td></tr>`).join('')||'<tr><td colspan="6">La prima verifica arriva quando scade la prima previsione.</td></tr>'}
 async function giro(){let d;try{d=await(await fetch('stato.json')).json()}catch{$('st').textContent='Programma fermo: riavvialo per continuare';return}
  if(d.ora!==ultimaOra){ultimaOra=d.ora;ultimoDato=Date.now()}
  $('st').textContent=!d.pronto?'Raccolgo l’ultima ora di dati…':Date.now()-ultimoDato>8e3?'Dati fermi: connessione in ripristino':`Dal vivo · ${f(d.prezzo)} $ · ${ora(d.ora,1)}`;

@@ -1,0 +1,3161 @@
+{
+ "nota": "Soglia presa dal mese precedente. 'quota_obiettivo': parte di minuti in cui la soglia avrebbe operato il mese prima. Tre classi: attendi = movimento entro 0,7 volte quello tipico.",
+ "scelta_set_nov_2026": {
+  "soglie": [
+   {
+    "minuti": 1,
+    "quota_obiettivo": 1.0,
+    "modello": "attuale",
+    "operazioni": 131036,
+    "giuste": 54.7,
+    "giuste_intervallo": [
+     54.2,
+     55.3
+    ],
+    "bps_lordi": 0.3,
+    "bps_intervallo": [
+     0.27,
+     0.34
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 121962
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 1.0,
+    "modello": "tre classi",
+    "operazioni": 131036,
+    "giuste": 54.7,
+    "giuste_intervallo": [
+     54.2,
+     55.2
+    ],
+    "bps_lordi": 0.31,
+    "bps_intervallo": [
+     0.27,
+     0.34
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 120176
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.5,
+    "modello": "attuale",
+    "operazioni": 55889,
+    "giuste": 58.8,
+    "giuste_intervallo": [
+     58.1,
+     59.5
+    ],
+    "bps_lordi": 0.51,
+    "bps_intervallo": [
+     0.47,
+     0.55
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 74864
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.5,
+    "modello": "tre classi",
+    "operazioni": 60848,
+    "giuste": 58.1,
+    "giuste_intervallo": [
+     57.4,
+     58.8
+    ],
+    "bps_lordi": 0.5,
+    "bps_intervallo": [
+     0.45,
+     0.54
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 83042
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.25,
+    "modello": "attuale",
+    "operazioni": 28377,
+    "giuste": 61.6,
+    "giuste_intervallo": [
+     60.8,
+     62.5
+    ],
+    "bps_lordi": 0.61,
+    "bps_intervallo": [
+     0.56,
+     0.67
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 42014
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.25,
+    "modello": "tre classi",
+    "operazioni": 29831,
+    "giuste": 60.8,
+    "giuste_intervallo": [
+     59.9,
+     61.6
+    ],
+    "bps_lordi": 0.62,
+    "bps_intervallo": [
+     0.56,
+     0.68
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 46792
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.1,
+    "modello": "attuale",
+    "operazioni": 13056,
+    "giuste": 63.9,
+    "giuste_intervallo": [
+     62.7,
+     65.2
+    ],
+    "bps_lordi": 0.67,
+    "bps_intervallo": [
+     0.59,
+     0.75
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 21132
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.1,
+    "modello": "tre classi",
+    "operazioni": 12419,
+    "giuste": 63.5,
+    "giuste_intervallo": [
+     62.3,
+     64.7
+    ],
+    "bps_lordi": 0.76,
+    "bps_intervallo": [
+     0.68,
+     0.84
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 21518
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.05,
+    "modello": "attuale",
+    "operazioni": 7492,
+    "giuste": 66.1,
+    "giuste_intervallo": [
+     64.7,
+     67.6
+    ],
+    "bps_lordi": 0.7,
+    "bps_intervallo": [
+     0.61,
+     0.82
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 12708
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.05,
+    "modello": "tre classi",
+    "operazioni": 6610,
+    "giuste": 65.7,
+    "giuste_intervallo": [
+     64.1,
+     67.3
+    ],
+    "bps_lordi": 0.82,
+    "bps_intervallo": [
+     0.71,
+     0.93
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 11926
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.02,
+    "modello": "attuale",
+    "operazioni": 3696,
+    "giuste": 68.5,
+    "giuste_intervallo": [
+     66.7,
+     70.3
+    ],
+    "bps_lordi": 0.76,
+    "bps_intervallo": [
+     0.64,
+     0.89
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 6502
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.02,
+    "modello": "tre classi",
+    "operazioni": 2968,
+    "giuste": 67.8,
+    "giuste_intervallo": [
+     65.7,
+     69.8
+    ],
+    "bps_lordi": 0.81,
+    "bps_intervallo": [
+     0.65,
+     0.98
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 5556
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.01,
+    "modello": "attuale",
+    "operazioni": 2101,
+    "giuste": 70.3,
+    "giuste_intervallo": [
+     68.2,
+     72.3
+    ],
+    "bps_lordi": 0.82,
+    "bps_intervallo": [
+     0.7,
+     0.97
+    ],
+    "euro_100_commissioni_010": 3,
+    "ordini": 3836
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.01,
+    "modello": "tre classi",
+    "operazioni": 1710,
+    "giuste": 68.3,
+    "giuste_intervallo": [
+     65.6,
+     70.8
+    ],
+    "bps_lordi": 0.77,
+    "bps_intervallo": [
+     0.58,
+     0.95
+    ],
+    "euro_100_commissioni_010": 4,
+    "ordini": 3250
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.003,
+    "modello": "attuale",
+    "operazioni": 836,
+    "giuste": 71.8,
+    "giuste_intervallo": [
+     67.9,
+     75.3
+    ],
+    "bps_lordi": 0.77,
+    "bps_intervallo": [
+     0.58,
+     0.96
+    ],
+    "euro_100_commissioni_010": 22,
+    "ordini": 1578
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.003,
+    "modello": "tre classi",
+    "operazioni": 597,
+    "giuste": 69.9,
+    "giuste_intervallo": [
+     65.0,
+     74.7
+    ],
+    "bps_lordi": 0.9,
+    "bps_intervallo": [
+     0.65,
+     1.18
+    ],
+    "euro_100_commissioni_010": 34,
+    "ordini": 1142
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 1.0,
+    "modello": "attuale",
+    "operazioni": 131038,
+    "giuste": 51.8,
+    "giuste_intervallo": [
+     51.2,
+     52.4
+    ],
+    "bps_lordi": 0.23,
+    "bps_intervallo": [
+     -0.08,
+     0.54
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 6474
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 1.0,
+    "modello": "tre classi",
+    "operazioni": 131034,
+    "giuste": 52.0,
+    "giuste_intervallo": [
+     51.3,
+     52.6
+    ],
+    "bps_lordi": 0.37,
+    "bps_intervallo": [
+     0.01,
+     0.72
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 6708
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.5,
+    "modello": "attuale",
+    "operazioni": 62517,
+    "giuste": 53.2,
+    "giuste_intervallo": [
+     52.3,
+     54.1
+    ],
+    "bps_lordi": 0.48,
+    "bps_intervallo": [
+     0.0,
+     0.93
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 9742
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.5,
+    "modello": "tre classi",
+    "operazioni": 60533,
+    "giuste": 53.5,
+    "giuste_intervallo": [
+     52.6,
+     54.5
+    ],
+    "bps_lordi": 0.65,
+    "bps_intervallo": [
+     0.12,
+     1.18
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 9924
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.25,
+    "modello": "attuale",
+    "operazioni": 30046,
+    "giuste": 54.2,
+    "giuste_intervallo": [
+     53.0,
+     55.3
+    ],
+    "bps_lordi": 0.64,
+    "bps_intervallo": [
+     -0.02,
+     1.26
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 8882
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.25,
+    "modello": "tre classi",
+    "operazioni": 28068,
+    "giuste": 54.1,
+    "giuste_intervallo": [
+     52.9,
+     55.4
+    ],
+    "bps_lordi": 0.6,
+    "bps_intervallo": [
+     -0.15,
+     1.3
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 8684
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.1,
+    "modello": "attuale",
+    "operazioni": 11742,
+    "giuste": 55.2,
+    "giuste_intervallo": [
+     53.6,
+     56.9
+    ],
+    "bps_lordi": 0.62,
+    "bps_intervallo": [
+     -0.63,
+     1.73
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 5518
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.1,
+    "modello": "tre classi",
+    "operazioni": 10725,
+    "giuste": 54.4,
+    "giuste_intervallo": [
+     52.5,
+     56.2
+    ],
+    "bps_lordi": 0.47,
+    "bps_intervallo": [
+     -0.83,
+     1.68
+    ],
+    "euro_100_commissioni_010": 1,
+    "ordini": 5030
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.05,
+    "modello": "attuale",
+    "operazioni": 6215,
+    "giuste": 56.6,
+    "giuste_intervallo": [
+     54.4,
+     58.8
+    ],
+    "bps_lordi": 0.8,
+    "bps_intervallo": [
+     -1.29,
+     2.6
+    ],
+    "euro_100_commissioni_010": 4,
+    "ordini": 3244
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.05,
+    "modello": "tre classi",
+    "operazioni": 5408,
+    "giuste": 55.6,
+    "giuste_intervallo": [
+     53.1,
+     58.2
+    ],
+    "bps_lordi": 0.33,
+    "bps_intervallo": [
+     -2.07,
+     2.47
+    ],
+    "euro_100_commissioni_010": 5,
+    "ordini": 3010
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.02,
+    "modello": "attuale",
+    "operazioni": 2985,
+    "giuste": 58.4,
+    "giuste_intervallo": [
+     54.9,
+     62.1
+    ],
+    "bps_lordi": 1.11,
+    "bps_intervallo": [
+     -2.41,
+     4.32
+    ],
+    "euro_100_commissioni_010": 20,
+    "ordini": 1680
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.02,
+    "modello": "tre classi",
+    "operazioni": 2323,
+    "giuste": 57.3,
+    "giuste_intervallo": [
+     53.3,
+     61.2
+    ],
+    "bps_lordi": 0.01,
+    "bps_intervallo": [
+     -4.46,
+     3.85
+    ],
+    "euro_100_commissioni_010": 24,
+    "ordini": 1416
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.01,
+    "modello": "attuale",
+    "operazioni": 1739,
+    "giuste": 60.1,
+    "giuste_intervallo": [
+     55.6,
+     64.9
+    ],
+    "bps_lordi": 0.6,
+    "bps_intervallo": [
+     -3.78,
+     4.68
+    ],
+    "euro_100_commissioni_010": 38,
+    "ordini": 1006
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.01,
+    "modello": "tre classi",
+    "operazioni": 1321,
+    "giuste": 58.1,
+    "giuste_intervallo": [
+     52.9,
+     63.6
+    ],
+    "bps_lordi": -0.54,
+    "bps_intervallo": [
+     -6.31,
+     4.72
+    ],
+    "euro_100_commissioni_010": 43,
+    "ordini": 862
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.003,
+    "modello": "attuale",
+    "operazioni": 830,
+    "giuste": 61.0,
+    "giuste_intervallo": [
+     55.2,
+     67.2
+    ],
+    "bps_lordi": 2.34,
+    "bps_intervallo": [
+     -2.8,
+     7.41
+    ],
+    "euro_100_commissioni_010": 64,
+    "ordini": 460
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.003,
+    "modello": "tre classi",
+    "operazioni": 517,
+    "giuste": 59.0,
+    "giuste_intervallo": [
+     52.0,
+     66.9
+    ],
+    "bps_lordi": -0.98,
+    "bps_intervallo": [
+     -9.88,
+     7.71
+    ],
+    "euro_100_commissioni_010": 68,
+    "ordini": 372
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 1.0,
+    "modello": "attuale",
+    "operazioni": 131039,
+    "giuste": 51.7,
+    "giuste_intervallo": [
+     50.4,
+     52.9
+    ],
+    "bps_lordi": 0.46,
+    "bps_intervallo": [
+     -0.72,
+     1.61
+    ],
+    "euro_100_commissioni_010": 14,
+    "ordini": 1842
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 1.0,
+    "modello": "tre classi",
+    "operazioni": 131038,
+    "giuste": 52.0,
+    "giuste_intervallo": [
+     50.8,
+     53.2
+    ],
+    "bps_lordi": 0.59,
+    "bps_intervallo": [
+     -0.63,
+     1.82
+    ],
+    "euro_100_commissioni_010": 16,
+    "ordini": 1904
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.5,
+    "modello": "attuale",
+    "operazioni": 58659,
+    "giuste": 52.9,
+    "giuste_intervallo": [
+     50.7,
+     55.1
+    ],
+    "bps_lordi": 1.08,
+    "bps_intervallo": [
+     -0.84,
+     3.0
+    ],
+    "euro_100_commissioni_010": 7,
+    "ordini": 2608
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.5,
+    "modello": "tre classi",
+    "operazioni": 56647,
+    "giuste": 53.1,
+    "giuste_intervallo": [
+     51.1,
+     55.2
+    ],
+    "bps_lordi": 0.87,
+    "bps_intervallo": [
+     -1.23,
+     2.9
+    ],
+    "euro_100_commissioni_010": 10,
+    "ordini": 2820
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.25,
+    "modello": "attuale",
+    "operazioni": 28640,
+    "giuste": 52.8,
+    "giuste_intervallo": [
+     49.5,
+     56.4
+    ],
+    "bps_lordi": 0.73,
+    "bps_intervallo": [
+     -1.85,
+     3.46
+    ],
+    "euro_100_commissioni_010": 14,
+    "ordini": 2086
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.25,
+    "modello": "tre classi",
+    "operazioni": 23218,
+    "giuste": 53.7,
+    "giuste_intervallo": [
+     50.6,
+     56.8
+    ],
+    "bps_lordi": 0.29,
+    "bps_intervallo": [
+     -2.94,
+     3.59
+    ],
+    "euro_100_commissioni_010": 12,
+    "ordini": 2272
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.1,
+    "modello": "attuale",
+    "operazioni": 12632,
+    "giuste": 50.8,
+    "giuste_intervallo": [
+     45.9,
+     56.2
+    ],
+    "bps_lordi": -1.14,
+    "bps_intervallo": [
+     -4.76,
+     2.7
+    ],
+    "euro_100_commissioni_010": 27,
+    "ordini": 1282
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.1,
+    "modello": "tre classi",
+    "operazioni": 6496,
+    "giuste": 50.7,
+    "giuste_intervallo": [
+     45.7,
+     56.2
+    ],
+    "bps_lordi": -3.62,
+    "bps_intervallo": [
+     -8.62,
+     1.27
+    ],
+    "euro_100_commissioni_010": 32,
+    "ordini": 1164
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.05,
+    "modello": "attuale",
+    "operazioni": 7513,
+    "giuste": 48.3,
+    "giuste_intervallo": [
+     42.1,
+     54.9
+    ],
+    "bps_lordi": -2.08,
+    "bps_intervallo": [
+     -6.11,
+     2.2
+    ],
+    "euro_100_commissioni_010": 40,
+    "ordini": 904
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.05,
+    "modello": "tre classi",
+    "operazioni": 2664,
+    "giuste": 45.2,
+    "giuste_intervallo": [
+     38.0,
+     53.2
+    ],
+    "bps_lordi": -8.83,
+    "bps_intervallo": [
+     -15.89,
+     -2.52
+    ],
+    "euro_100_commissioni_010": 52,
+    "ordini": 618
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.02,
+    "modello": "attuale",
+    "operazioni": 3869,
+    "giuste": 46.7,
+    "giuste_intervallo": [
+     39.3,
+     54.4
+    ],
+    "bps_lordi": -3.19,
+    "bps_intervallo": [
+     -7.71,
+     1.62
+    ],
+    "euro_100_commissioni_010": 59,
+    "ordini": 550
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.02,
+    "modello": "tre classi",
+    "operazioni": 985,
+    "giuste": 41.3,
+    "giuste_intervallo": [
+     31.5,
+     52.7
+    ],
+    "bps_lordi": -11.43,
+    "bps_intervallo": [
+     -21.73,
+     -4.07
+    ],
+    "euro_100_commissioni_010": 70,
+    "ordini": 250
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.01,
+    "modello": "attuale",
+    "operazioni": 2439,
+    "giuste": 47.5,
+    "giuste_intervallo": [
+     38.7,
+     56.9
+    ],
+    "bps_lordi": -3.06,
+    "bps_intervallo": [
+     -7.89,
+     1.96
+    ],
+    "euro_100_commissioni_010": 67,
+    "ordini": 386
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.01,
+    "modello": "tre classi",
+    "operazioni": 507,
+    "giuste": 40.8,
+    "giuste_intervallo": [
+     27.5,
+     55.5
+    ],
+    "bps_lordi": -9.36,
+    "bps_intervallo": [
+     -22.73,
+     -1.06
+    ],
+    "euro_100_commissioni_010": 82,
+    "ordini": 122
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.003,
+    "modello": "attuale",
+    "operazioni": 1345,
+    "giuste": 48.4,
+    "giuste_intervallo": [
+     38.0,
+     59.9
+    ],
+    "bps_lordi": -2.78,
+    "bps_intervallo": [
+     -8.88,
+     2.76
+    ],
+    "euro_100_commissioni_010": 76,
+    "ordini": 232
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.003,
+    "modello": "tre classi",
+    "operazioni": 179,
+    "giuste": 48.0,
+    "giuste_intervallo": [
+     29.4,
+     74.4
+    ],
+    "bps_lordi": -7.28,
+    "bps_intervallo": [
+     -23.28,
+     4.62
+    ],
+    "euro_100_commissioni_010": 91,
+    "ordini": 56
+   }
+  ],
+  "pari_operazioni": [
+   {
+    "minuti": 1,
+    "quota_operata": 1.0,
+    "n": 126154,
+    "giuste": {
+     "attuale": 54.71,
+     "tre_classi": 54.7,
+     "differenza": -0.01,
+     "intervallo": [
+      -0.19,
+      0.18
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 0.32,
+     "tre_classi": 0.32,
+     "differenza": 0.0,
+     "intervallo": [
+      -0.02,
+      0.02
+     ]
+    }
+   },
+   {
+    "minuti": 1,
+    "quota_operata": 0.25,
+    "n": 31537,
+    "giuste": {
+     "attuale": 60.53,
+     "tre_classi": 59.83,
+     "differenza": -0.7,
+     "intervallo": [
+      -1.05,
+      -0.38
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 0.63,
+     "tre_classi": 0.61,
+     "differenza": -0.01,
+     "intervallo": [
+      -0.05,
+      0.02
+     ]
+    }
+   },
+   {
+    "minuti": 1,
+    "quota_operata": 0.05,
+    "n": 6306,
+    "giuste": {
+     "attuale": 66.18,
+     "tre_classi": 65.37,
+     "differenza": -0.81,
+     "intervallo": [
+      -1.75,
+      0.1
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 0.7,
+     "tre_classi": 0.78,
+     "differenza": 0.08,
+     "intervallo": [
+      -0.01,
+      0.16
+     ]
+    }
+   },
+   {
+    "minuti": 1,
+    "quota_operata": 0.01,
+    "n": 1260,
+    "giuste": {
+     "attuale": 72.7,
+     "tre_classi": 68.25,
+     "differenza": -4.44,
+     "intervallo": [
+      -6.98,
+      -2.33
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 0.91,
+     "tre_classi": 0.86,
+     "differenza": -0.05,
+     "intervallo": [
+      -0.22,
+      0.1
+     ]
+    }
+   },
+   {
+    "minuti": 15,
+    "quota_operata": 1.0,
+    "n": 130939,
+    "giuste": {
+     "attuale": 51.79,
+     "tre_classi": 52.01,
+     "differenza": 0.22,
+     "intervallo": [
+      -0.15,
+      0.58
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 0.23,
+     "tre_classi": 0.37,
+     "differenza": 0.14,
+     "intervallo": [
+      -0.05,
+      0.33
+     ]
+    }
+   },
+   {
+    "minuti": 15,
+    "quota_operata": 0.25,
+    "n": 32733,
+    "giuste": {
+     "attuale": 53.99,
+     "tre_classi": 53.98,
+     "differenza": -0.01,
+     "intervallo": [
+      -0.62,
+      0.6
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 0.63,
+     "tre_classi": 0.62,
+     "differenza": -0.01,
+     "intervallo": [
+      -0.26,
+      0.25
+     ]
+    }
+   },
+   {
+    "minuti": 15,
+    "quota_operata": 0.05,
+    "n": 6545,
+    "giuste": {
+     "attuale": 55.81,
+     "tre_classi": 54.67,
+     "differenza": -1.15,
+     "intervallo": [
+      -2.52,
+      0.17
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 0.66,
+     "tre_classi": 0.28,
+     "differenza": -0.38,
+     "intervallo": [
+      -1.02,
+      0.27
+     ]
+    }
+   },
+   {
+    "minuti": 60,
+    "quota_operata": 1.0,
+    "n": 130995,
+    "giuste": {
+     "attuale": 51.71,
+     "tre_classi": 52.04,
+     "differenza": 0.33,
+     "intervallo": [
+      -0.19,
+      0.84
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 0.46,
+     "tre_classi": 0.59,
+     "differenza": 0.13,
+     "intervallo": [
+      -0.54,
+      0.85
+     ]
+    }
+   },
+   {
+    "minuti": 60,
+    "quota_operata": 0.25,
+    "n": 32748,
+    "giuste": {
+     "attuale": 53.25,
+     "tre_classi": 53.46,
+     "differenza": 0.21,
+     "intervallo": [
+      -0.95,
+      1.29
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 0.81,
+     "tre_classi": 0.5,
+     "differenza": -0.3,
+     "intervallo": [
+      -1.51,
+      0.89
+     ]
+    }
+   },
+   {
+    "minuti": 60,
+    "quota_operata": 0.05,
+    "n": 6549,
+    "giuste": {
+     "attuale": 49.87,
+     "tre_classi": 50.6,
+     "differenza": 0.73,
+     "intervallo": [
+      -2.01,
+      3.53
+     ]
+    },
+    "bps_lordi": {
+     "attuale": -1.73,
+     "tre_classi": -3.91,
+     "differenza": -2.19,
+     "intervallo": [
+      -5.11,
+      0.56
+     ]
+    }
+   }
+  ],
+  "lighter": [
+   {
+    "minuti": 1,
+    "quota_obiettivo": 1.0,
+    "modello": "attuale",
+    "ordini": 121961,
+    "bps_lordi_per_ordine": 0.11,
+    "bps_netti_per_ordine": -0.12,
+    "euro_100": 23,
+    "intervallo": [
+     15,
+     36
+    ]
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 1.0,
+    "modello": "tre classi",
+    "ordini": 120175,
+    "bps_lordi_per_ordine": 0.12,
+    "bps_netti_per_ordine": -0.11,
+    "euro_100": 28,
+    "intervallo": [
+     19,
+     39
+    ]
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.25,
+    "modello": "attuale",
+    "ordini": 42014,
+    "bps_lordi_per_ordine": 0.11,
+    "bps_netti_per_ordine": -0.07,
+    "euro_100": 74,
+    "intervallo": [
+     64,
+     84
+    ]
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.25,
+    "modello": "tre classi",
+    "ordini": 46792,
+    "bps_lordi_per_ordine": 0.13,
+    "bps_netti_per_ordine": -0.07,
+    "euro_100": 71,
+    "intervallo": [
+     60,
+     84
+    ]
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.1,
+    "modello": "attuale",
+    "ordini": 21132,
+    "bps_lordi_per_ordine": 0.1,
+    "bps_netti_per_ordine": -0.07,
+    "euro_100": 85,
+    "intervallo": [
+     77,
+     94
+    ]
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.1,
+    "modello": "tre classi",
+    "ordini": 21518,
+    "bps_lordi_per_ordine": 0.15,
+    "bps_netti_per_ordine": -0.04,
+    "euro_100": 92,
+    "intervallo": [
+     83,
+     102
+    ]
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.05,
+    "modello": "attuale",
+    "ordini": 12708,
+    "bps_lordi_per_ordine": 0.1,
+    "bps_netti_per_ordine": -0.07,
+    "euro_100": 92,
+    "intervallo": [
+     85,
+     99
+    ]
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.05,
+    "modello": "tre classi",
+    "ordini": 11926,
+    "bps_lordi_per_ordine": 0.15,
+    "bps_netti_per_ordine": -0.03,
+    "euro_100": 97,
+    "intervallo": [
+     89,
+     104
+    ]
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.02,
+    "modello": "attuale",
+    "ordini": 6502,
+    "bps_lordi_per_ordine": 0.12,
+    "bps_netti_per_ordine": -0.05,
+    "euro_100": 97,
+    "intervallo": [
+     93,
+     101
+    ]
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.02,
+    "modello": "tre classi",
+    "ordini": 5556,
+    "bps_lordi_per_ordine": 0.12,
+    "bps_netti_per_ordine": -0.06,
+    "euro_100": 97,
+    "intervallo": [
+     92,
+     102
+    ]
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.01,
+    "modello": "attuale",
+    "ordini": 3836,
+    "bps_lordi_per_ordine": 0.13,
+    "bps_netti_per_ordine": -0.03,
+    "euro_100": 99,
+    "intervallo": [
+     96,
+     102
+    ]
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.01,
+    "modello": "tre classi",
+    "ordini": 3250,
+    "bps_lordi_per_ordine": 0.08,
+    "bps_netti_per_ordine": -0.1,
+    "euro_100": 97,
+    "intervallo": [
+     93,
+     100
+    ]
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 1.0,
+    "modello": "attuale",
+    "ordini": 6473,
+    "bps_lordi_per_ordine": -0.15,
+    "bps_netti_per_ordine": -0.38,
+    "euro_100": 78,
+    "intervallo": [
+     55,
+     109
+    ]
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 1.0,
+    "modello": "tre classi",
+    "ordini": 6707,
+    "bps_lordi_per_ordine": 0.22,
+    "bps_netti_per_ordine": -0.0,
+    "euro_100": 100,
+    "intervallo": [
+     65,
+     151
+    ]
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.25,
+    "modello": "attuale",
+    "ordini": 8881,
+    "bps_lordi_per_ordine": 0.27,
+    "bps_netti_per_ordine": 0.04,
+    "euro_100": 104,
+    "intervallo": [
+     77,
+     141
+    ]
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.25,
+    "modello": "tre classi",
+    "ordini": 8683,
+    "bps_lordi_per_ordine": 0.39,
+    "bps_netti_per_ordine": 0.16,
+    "euro_100": 115,
+    "intervallo": [
+     83,
+     158
+    ]
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.1,
+    "modello": "attuale",
+    "ordini": 5518,
+    "bps_lordi_per_ordine": 0.28,
+    "bps_netti_per_ordine": 0.04,
+    "euro_100": 102,
+    "intervallo": [
+     84,
+     124
+    ]
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.1,
+    "modello": "tre classi",
+    "ordini": 5029,
+    "bps_lordi_per_ordine": 0.27,
+    "bps_netti_per_ordine": 0.03,
+    "euro_100": 102,
+    "intervallo": [
+     80,
+     130
+    ]
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.05,
+    "modello": "attuale",
+    "ordini": 3244,
+    "bps_lordi_per_ordine": -0.09,
+    "bps_netti_per_ordine": -0.32,
+    "euro_100": 90,
+    "intervallo": [
+     75,
+     108
+    ]
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.05,
+    "modello": "tre classi",
+    "ordini": 3010,
+    "bps_lordi_per_ordine": 0.15,
+    "bps_netti_per_ordine": -0.1,
+    "euro_100": 97,
+    "intervallo": [
+     79,
+     119
+    ]
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.02,
+    "modello": "attuale",
+    "ordini": 1680,
+    "bps_lordi_per_ordine": 0.31,
+    "bps_netti_per_ordine": 0.08,
+    "euro_100": 101,
+    "intervallo": [
+     88,
+     117
+    ]
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.02,
+    "modello": "tre classi",
+    "ordini": 1416,
+    "bps_lordi_per_ordine": -0.01,
+    "bps_netti_per_ordine": -0.27,
+    "euro_100": 96,
+    "intervallo": [
+     84,
+     111
+    ]
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.01,
+    "modello": "attuale",
+    "ordini": 1006,
+    "bps_lordi_per_ordine": 0.34,
+    "bps_netti_per_ordine": 0.11,
+    "euro_100": 101,
+    "intervallo": [
+     88,
+     115
+    ]
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.01,
+    "modello": "tre classi",
+    "ordini": 862,
+    "bps_lordi_per_ordine": 0.17,
+    "bps_netti_per_ordine": -0.08,
+    "euro_100": 99,
+    "intervallo": [
+     87,
+     113
+    ]
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 1.0,
+    "modello": "attuale",
+    "ordini": 1841,
+    "bps_lordi_per_ordine": -0.53,
+    "bps_netti_per_ordine": -0.77,
+    "euro_100": 87,
+    "intervallo": [
+     56,
+     136
+    ]
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 1.0,
+    "modello": "tre classi",
+    "ordini": 1903,
+    "bps_lordi_per_ordine": 0.61,
+    "bps_netti_per_ordine": 0.38,
+    "euro_100": 107,
+    "intervallo": [
+     71,
+     158
+    ]
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.25,
+    "modello": "attuale",
+    "ordini": 2085,
+    "bps_lordi_per_ordine": 0.75,
+    "bps_netti_per_ordine": 0.51,
+    "euro_100": 111,
+    "intervallo": [
+     82,
+     152
+    ]
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.25,
+    "modello": "tre classi",
+    "ordini": 2271,
+    "bps_lordi_per_ordine": 0.64,
+    "bps_netti_per_ordine": 0.4,
+    "euro_100": 110,
+    "intervallo": [
+     83,
+     146
+    ]
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.1,
+    "modello": "attuale",
+    "ordini": 1281,
+    "bps_lordi_per_ordine": -0.26,
+    "bps_netti_per_ordine": -0.48,
+    "euro_100": 94,
+    "intervallo": [
+     74,
+     119
+    ]
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.1,
+    "modello": "tre classi",
+    "ordini": 1164,
+    "bps_lordi_per_ordine": 0.35,
+    "bps_netti_per_ordine": 0.12,
+    "euro_100": 101,
+    "intervallo": [
+     80,
+     129
+    ]
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.05,
+    "modello": "attuale",
+    "ordini": 904,
+    "bps_lordi_per_ordine": -0.16,
+    "bps_netti_per_ordine": -0.38,
+    "euro_100": 97,
+    "intervallo": [
+     79,
+     118
+    ]
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.05,
+    "modello": "tre classi",
+    "ordini": 618,
+    "bps_lordi_per_ordine": -0.49,
+    "bps_netti_per_ordine": -0.74,
+    "euro_100": 96,
+    "intervallo": [
+     78,
+     115
+    ]
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.02,
+    "modello": "attuale",
+    "ordini": 550,
+    "bps_lordi_per_ordine": 0.34,
+    "bps_netti_per_ordine": 0.14,
+    "euro_100": 101,
+    "intervallo": [
+     89,
+     113
+    ]
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.02,
+    "modello": "tre classi",
+    "ordini": 250,
+    "bps_lordi_per_ordine": -4.2,
+    "bps_netti_per_ordine": -4.41,
+    "euro_100": 90,
+    "intervallo": [
+     79,
+     101
+    ]
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.01,
+    "modello": "attuale",
+    "ordini": 386,
+    "bps_lordi_per_ordine": -0.2,
+    "bps_netti_per_ordine": -0.41,
+    "euro_100": 98,
+    "intervallo": [
+     90,
+     107
+    ]
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.01,
+    "modello": "tre classi",
+    "ordini": 122,
+    "bps_lordi_per_ordine": -6.57,
+    "bps_netti_per_ordine": -6.8,
+    "euro_100": 92,
+    "intervallo": [
+     86,
+     98
+    ]
+   }
+  ]
+ },
+ "conferma_gen_giu_2024": {
+  "soglie": [
+   {
+    "minuti": 1,
+    "quota_obiettivo": 1.0,
+    "modello": "attuale",
+    "operazioni": 262077,
+    "giuste": 53.7,
+    "giuste_intervallo": [
+     53.3,
+     54.1
+    ],
+    "bps_lordi": 0.34,
+    "bps_intervallo": [
+     0.31,
+     0.38
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 239556
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 1.0,
+    "modello": "tre classi",
+    "operazioni": 262074,
+    "giuste": 53.6,
+    "giuste_intervallo": [
+     53.3,
+     54.0
+    ],
+    "bps_lordi": 0.32,
+    "bps_intervallo": [
+     0.29,
+     0.35
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 234352
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.25,
+    "modello": "attuale",
+    "operazioni": 73131,
+    "giuste": 58.5,
+    "giuste_intervallo": [
+     57.7,
+     59.4
+    ],
+    "bps_lordi": 0.63,
+    "bps_intervallo": [
+     0.58,
+     0.68
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 107996
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.25,
+    "modello": "tre classi",
+    "operazioni": 68278,
+    "giuste": 58.7,
+    "giuste_intervallo": [
+     58.0,
+     59.4
+    ],
+    "bps_lordi": 0.68,
+    "bps_intervallo": [
+     0.63,
+     0.73
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 102704
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.1,
+    "modello": "attuale",
+    "operazioni": 33990,
+    "giuste": 61.5,
+    "giuste_intervallo": [
+     60.4,
+     62.7
+    ],
+    "bps_lordi": 0.77,
+    "bps_intervallo": [
+     0.71,
+     0.84
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 54804
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.1,
+    "modello": "tre classi",
+    "operazioni": 29695,
+    "giuste": 62.2,
+    "giuste_intervallo": [
+     61.3,
+     63.2
+    ],
+    "bps_lordi": 0.87,
+    "bps_intervallo": [
+     0.79,
+     0.94
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 49206
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.05,
+    "modello": "attuale",
+    "operazioni": 18602,
+    "giuste": 63.6,
+    "giuste_intervallo": [
+     62.3,
+     65.0
+    ],
+    "bps_lordi": 0.86,
+    "bps_intervallo": [
+     0.77,
+     0.96
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 31478
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.05,
+    "modello": "tre classi",
+    "operazioni": 15763,
+    "giuste": 64.3,
+    "giuste_intervallo": [
+     63.1,
+     65.5
+    ],
+    "bps_lordi": 0.94,
+    "bps_intervallo": [
+     0.84,
+     1.05
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 27512
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.01,
+    "modello": "attuale",
+    "operazioni": 4291,
+    "giuste": 67.5,
+    "giuste_intervallo": [
+     65.0,
+     70.0
+    ],
+    "bps_lordi": 0.89,
+    "bps_intervallo": [
+     0.67,
+     1.1
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 7884
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.01,
+    "modello": "tre classi",
+    "operazioni": 3683,
+    "giuste": 70.0,
+    "giuste_intervallo": [
+     68.1,
+     71.7
+    ],
+    "bps_lordi": 1.25,
+    "bps_intervallo": [
+     0.89,
+     1.63
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 6868
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.003,
+    "modello": "attuale",
+    "operazioni": 1504,
+    "giuste": 68.9,
+    "giuste_intervallo": [
+     65.5,
+     72.6
+    ],
+    "bps_lordi": 0.89,
+    "bps_intervallo": [
+     0.41,
+     1.32
+    ],
+    "euro_100_commissioni_010": 7,
+    "ordini": 2814
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.003,
+    "modello": "tre classi",
+    "operazioni": 1307,
+    "giuste": 73.2,
+    "giuste_intervallo": [
+     70.0,
+     76.0
+    ],
+    "bps_lordi": 1.31,
+    "bps_intervallo": [
+     0.71,
+     1.94
+    ],
+    "euro_100_commissioni_010": 10,
+    "ordini": 2520
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 1.0,
+    "modello": "attuale",
+    "operazioni": 262068,
+    "giuste": 52.1,
+    "giuste_intervallo": [
+     51.7,
+     52.5
+    ],
+    "bps_lordi": 0.29,
+    "bps_intervallo": [
+     -0.02,
+     0.6
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 14192
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 1.0,
+    "modello": "tre classi",
+    "operazioni": 262076,
+    "giuste": 52.5,
+    "giuste_intervallo": [
+     52.0,
+     52.9
+    ],
+    "bps_lordi": 0.32,
+    "bps_intervallo": [
+     0.04,
+     0.61
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 14534
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.25,
+    "modello": "attuale",
+    "operazioni": 66006,
+    "giuste": 54.4,
+    "giuste_intervallo": [
+     53.6,
+     55.2
+    ],
+    "bps_lordi": 0.65,
+    "bps_intervallo": [
+     -0.02,
+     1.3
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 17404
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.25,
+    "modello": "tre classi",
+    "operazioni": 61587,
+    "giuste": 55.2,
+    "giuste_intervallo": [
+     54.3,
+     56.1
+    ],
+    "bps_lordi": 0.7,
+    "bps_intervallo": [
+     0.02,
+     1.38
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 16718
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.1,
+    "modello": "attuale",
+    "operazioni": 27938,
+    "giuste": 55.9,
+    "giuste_intervallo": [
+     54.6,
+     57.2
+    ],
+    "bps_lordi": 0.69,
+    "bps_intervallo": [
+     -0.47,
+     1.79
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 10884
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.1,
+    "modello": "tre classi",
+    "operazioni": 24210,
+    "giuste": 56.6,
+    "giuste_intervallo": [
+     55.2,
+     57.9
+    ],
+    "bps_lordi": 1.05,
+    "bps_intervallo": [
+     -0.21,
+     2.28
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 9672
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.05,
+    "modello": "attuale",
+    "operazioni": 14931,
+    "giuste": 57.1,
+    "giuste_intervallo": [
+     55.3,
+     58.7
+    ],
+    "bps_lordi": 1.08,
+    "bps_intervallo": [
+     -0.69,
+     2.69
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 6902
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.05,
+    "modello": "tre classi",
+    "operazioni": 12106,
+    "giuste": 57.6,
+    "giuste_intervallo": [
+     55.8,
+     59.4
+    ],
+    "bps_lordi": 1.39,
+    "bps_intervallo": [
+     -0.68,
+     3.36
+    ],
+    "euro_100_commissioni_010": 0,
+    "ordini": 5854
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.01,
+    "modello": "attuale",
+    "operazioni": 4038,
+    "giuste": 57.6,
+    "giuste_intervallo": [
+     55.0,
+     60.1
+    ],
+    "bps_lordi": 1.48,
+    "bps_intervallo": [
+     -3.2,
+     5.47
+    ],
+    "euro_100_commissioni_010": 11,
+    "ordini": 2516
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.01,
+    "modello": "tre classi",
+    "operazioni": 2806,
+    "giuste": 58.2,
+    "giuste_intervallo": [
+     54.8,
+     61.5
+    ],
+    "bps_lordi": 3.39,
+    "bps_intervallo": [
+     -3.52,
+     9.03
+    ],
+    "euro_100_commissioni_010": 20,
+    "ordini": 1830
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.003,
+    "modello": "attuale",
+    "operazioni": 1740,
+    "giuste": 57.4,
+    "giuste_intervallo": [
+     53.6,
+     61.4
+    ],
+    "bps_lordi": 1.88,
+    "bps_intervallo": [
+     -6.19,
+     8.36
+    ],
+    "euro_100_commissioni_010": 30,
+    "ordini": 1252
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.003,
+    "modello": "tre classi",
+    "operazioni": 1148,
+    "giuste": 57.4,
+    "giuste_intervallo": [
+     52.4,
+     62.4
+    ],
+    "bps_lordi": 4.84,
+    "bps_intervallo": [
+     -5.68,
+     14.12
+    ],
+    "euro_100_commissioni_010": 58,
+    "ordini": 850
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 1.0,
+    "modello": "attuale",
+    "operazioni": 262078,
+    "giuste": 52.0,
+    "giuste_intervallo": [
+     51.1,
+     52.8
+    ],
+    "bps_lordi": 0.86,
+    "bps_intervallo": [
+     -0.36,
+     2.01
+    ],
+    "euro_100_commissioni_010": 9,
+    "ordini": 2772
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 1.0,
+    "modello": "tre classi",
+    "operazioni": 262075,
+    "giuste": 52.0,
+    "giuste_intervallo": [
+     51.2,
+     52.8
+    ],
+    "bps_lordi": 0.77,
+    "bps_intervallo": [
+     -0.33,
+     1.82
+    ],
+    "euro_100_commissioni_010": 10,
+    "ordini": 2936
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.25,
+    "modello": "attuale",
+    "operazioni": 71870,
+    "giuste": 53.6,
+    "giuste_intervallo": [
+     52.0,
+     55.2
+    ],
+    "bps_lordi": 1.63,
+    "bps_intervallo": [
+     -0.43,
+     3.75
+    ],
+    "euro_100_commissioni_010": 3,
+    "ordini": 3874
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.25,
+    "modello": "tre classi",
+    "operazioni": 69613,
+    "giuste": 53.8,
+    "giuste_intervallo": [
+     52.2,
+     55.4
+    ],
+    "bps_lordi": 1.31,
+    "bps_intervallo": [
+     -0.64,
+     3.24
+    ],
+    "euro_100_commissioni_010": 2,
+    "ordini": 4392
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.1,
+    "modello": "attuale",
+    "operazioni": 33589,
+    "giuste": 54.9,
+    "giuste_intervallo": [
+     52.6,
+     57.2
+    ],
+    "bps_lordi": 1.64,
+    "bps_intervallo": [
+     -1.12,
+     4.46
+    ],
+    "euro_100_commissioni_010": 8,
+    "ordini": 2792
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.1,
+    "modello": "tre classi",
+    "operazioni": 31875,
+    "giuste": 55.1,
+    "giuste_intervallo": [
+     52.8,
+     57.5
+    ],
+    "bps_lordi": 1.69,
+    "bps_intervallo": [
+     -1.01,
+     4.4
+    ],
+    "euro_100_commissioni_010": 6,
+    "ordini": 3046
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.05,
+    "modello": "attuale",
+    "operazioni": 18668,
+    "giuste": 55.6,
+    "giuste_intervallo": [
+     52.7,
+     58.6
+    ],
+    "bps_lordi": 2.16,
+    "bps_intervallo": [
+     -1.26,
+     5.6
+    ],
+    "euro_100_commissioni_010": 15,
+    "ordini": 2086
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.05,
+    "modello": "tre classi",
+    "operazioni": 17665,
+    "giuste": 56.5,
+    "giuste_intervallo": [
+     53.4,
+     59.7
+    ],
+    "bps_lordi": 2.23,
+    "bps_intervallo": [
+     -1.21,
+     5.63
+    ],
+    "euro_100_commissioni_010": 14,
+    "ordini": 2154
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.01,
+    "modello": "attuale",
+    "operazioni": 4072,
+    "giuste": 55.9,
+    "giuste_intervallo": [
+     50.3,
+     61.6
+    ],
+    "bps_lordi": 2.31,
+    "bps_intervallo": [
+     -3.07,
+     8.05
+    ],
+    "euro_100_commissioni_010": 48,
+    "ordini": 890
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.01,
+    "modello": "tre classi",
+    "operazioni": 4168,
+    "giuste": 56.9,
+    "giuste_intervallo": [
+     51.4,
+     62.5
+    ],
+    "bps_lordi": 2.05,
+    "bps_intervallo": [
+     -3.92,
+     7.89
+    ],
+    "euro_100_commissioni_010": 44,
+    "ordini": 946
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.003,
+    "modello": "attuale",
+    "operazioni": 1456,
+    "giuste": 52.7,
+    "giuste_intervallo": [
+     45.4,
+     61.0
+    ],
+    "bps_lordi": 0.78,
+    "bps_intervallo": [
+     -8.54,
+     10.63
+    ],
+    "euro_100_commissioni_010": 65,
+    "ordini": 448
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.003,
+    "modello": "tre classi",
+    "operazioni": 1515,
+    "giuste": 57.0,
+    "giuste_intervallo": [
+     49.8,
+     64.5
+    ],
+    "bps_lordi": -1.19,
+    "bps_intervallo": [
+     -10.57,
+     7.06
+    ],
+    "euro_100_commissioni_010": 67,
+    "ordini": 486
+   }
+  ],
+  "pari_operazioni": [
+   {
+    "minuti": 1,
+    "quota_operata": 1.0,
+    "n": 255089,
+    "giuste": {
+     "attuale": 53.7,
+     "tre_classi": 53.65,
+     "differenza": -0.06,
+     "intervallo": [
+      -0.2,
+      0.07
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 0.35,
+     "tre_classi": 0.33,
+     "differenza": -0.02,
+     "intervallo": [
+      -0.05,
+      -0.0
+     ]
+    }
+   },
+   {
+    "minuti": 1,
+    "quota_operata": 0.25,
+    "n": 63770,
+    "giuste": {
+     "attuale": 58.94,
+     "tre_classi": 58.64,
+     "differenza": -0.31,
+     "intervallo": [
+      -0.59,
+      -0.04
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 0.71,
+     "tre_classi": 0.71,
+     "differenza": -0.0,
+     "intervallo": [
+      -0.04,
+      0.04
+     ]
+    }
+   },
+   {
+    "minuti": 1,
+    "quota_operata": 0.05,
+    "n": 12751,
+    "giuste": {
+     "attuale": 64.79,
+     "tre_classi": 63.9,
+     "differenza": -0.89,
+     "intervallo": [
+      -1.68,
+      -0.16
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 1.0,
+     "tre_classi": 1.02,
+     "differenza": 0.02,
+     "intervallo": [
+      -0.09,
+      0.13
+     ]
+    }
+   },
+   {
+    "minuti": 1,
+    "quota_operata": 0.01,
+    "n": 2548,
+    "giuste": {
+     "attuale": 70.41,
+     "tre_classi": 67.58,
+     "differenza": -2.83,
+     "intervallo": [
+      -4.53,
+      -1.14
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 1.24,
+     "tre_classi": 1.41,
+     "differenza": 0.17,
+     "intervallo": [
+      -0.28,
+      0.62
+     ]
+    }
+   },
+   {
+    "minuti": 15,
+    "quota_operata": 1.0,
+    "n": 261936,
+    "giuste": {
+     "attuale": 52.08,
+     "tre_classi": 52.48,
+     "differenza": 0.39,
+     "intervallo": [
+      0.12,
+      0.67
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 0.29,
+     "tre_classi": 0.32,
+     "differenza": 0.03,
+     "intervallo": [
+      -0.14,
+      0.21
+     ]
+    }
+   },
+   {
+    "minuti": 15,
+    "quota_operata": 0.25,
+    "n": 65482,
+    "giuste": {
+     "attuale": 54.48,
+     "tre_classi": 55.25,
+     "differenza": 0.77,
+     "intervallo": [
+      0.29,
+      1.22
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 0.78,
+     "tre_classi": 0.74,
+     "differenza": -0.04,
+     "intervallo": [
+      -0.32,
+      0.22
+     ]
+    }
+   },
+   {
+    "minuti": 15,
+    "quota_operata": 0.05,
+    "n": 13094,
+    "giuste": {
+     "attuale": 56.68,
+     "tre_classi": 57.53,
+     "differenza": 0.85,
+     "intervallo": [
+      -0.31,
+      1.98
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 0.95,
+     "tre_classi": 1.68,
+     "differenza": 0.73,
+     "intervallo": [
+      -0.03,
+      1.48
+     ]
+    }
+   },
+   {
+    "minuti": 60,
+    "quota_operata": 1.0,
+    "n": 262030,
+    "giuste": {
+     "attuale": 51.98,
+     "tre_classi": 51.98,
+     "differenza": 0.0,
+     "intervallo": [
+      -0.44,
+      0.44
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 0.86,
+     "tre_classi": 0.77,
+     "differenza": -0.08,
+     "intervallo": [
+      -0.89,
+      0.66
+     ]
+    }
+   },
+   {
+    "minuti": 60,
+    "quota_operata": 0.25,
+    "n": 65505,
+    "giuste": {
+     "attuale": 53.53,
+     "tre_classi": 54.27,
+     "differenza": 0.74,
+     "intervallo": [
+      -0.2,
+      1.66
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 1.13,
+     "tre_classi": 1.61,
+     "differenza": 0.48,
+     "intervallo": [
+      -0.69,
+      1.77
+     ]
+    }
+   },
+   {
+    "minuti": 60,
+    "quota_operata": 0.05,
+    "n": 13098,
+    "giuste": {
+     "attuale": 55.0,
+     "tre_classi": 55.79,
+     "differenza": 0.79,
+     "intervallo": [
+      -1.63,
+      3.07
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 2.17,
+     "tre_classi": 2.11,
+     "differenza": -0.05,
+     "intervallo": [
+      -2.57,
+      2.58
+     ]
+    }
+   }
+  ]
+ },
+ "conferma_lighter_mag_lug_2025": {
+  "portafogli": [
+   {
+    "minuti": 1,
+    "quota_obiettivo": 1.0,
+    "modello": "attuale",
+    "ordini": 125503,
+    "bps_lordi_per_ordine": 0.39,
+    "bps_netti_per_ordine": -0.06,
+    "euro_100": 50,
+    "intervallo": [
+     31,
+     81
+    ]
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 1.0,
+    "modello": "tre classi",
+    "ordini": 124451,
+    "bps_lordi_per_ordine": 0.38,
+    "bps_netti_per_ordine": -0.07,
+    "euro_100": 44,
+    "intervallo": [
+     27,
+     71
+    ]
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.25,
+    "modello": "attuale",
+    "ordini": 54510,
+    "bps_lordi_per_ordine": 0.41,
+    "bps_netti_per_ordine": -0.02,
+    "euro_100": 90,
+    "intervallo": [
+     76,
+     108
+    ]
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.25,
+    "modello": "tre classi",
+    "ordini": 58730,
+    "bps_lordi_per_ordine": 0.4,
+    "bps_netti_per_ordine": -0.04,
+    "euro_100": 81,
+    "intervallo": [
+     66,
+     99
+    ]
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.1,
+    "modello": "attuale",
+    "ordini": 25976,
+    "bps_lordi_per_ordine": 0.43,
+    "bps_netti_per_ordine": 0.01,
+    "euro_100": 104,
+    "intervallo": [
+     94,
+     115
+    ]
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.1,
+    "modello": "tre classi",
+    "ordini": 29186,
+    "bps_lordi_per_ordine": 0.41,
+    "bps_netti_per_ordine": -0.02,
+    "euro_100": 93,
+    "intervallo": [
+     83,
+     105
+    ]
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.05,
+    "modello": "attuale",
+    "ordini": 14328,
+    "bps_lordi_per_ordine": 0.44,
+    "bps_netti_per_ordine": 0.03,
+    "euro_100": 104,
+    "intervallo": [
+     97,
+     112
+    ]
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.05,
+    "modello": "tre classi",
+    "ordini": 16528,
+    "bps_lordi_per_ordine": 0.45,
+    "bps_netti_per_ordine": 0.02,
+    "euro_100": 103,
+    "intervallo": [
+     95,
+     112
+    ]
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.02,
+    "modello": "attuale",
+    "ordini": 6180,
+    "bps_lordi_per_ordine": 0.45,
+    "bps_netti_per_ordine": 0.04,
+    "euro_100": 102,
+    "intervallo": [
+     99,
+     106
+    ]
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.02,
+    "modello": "tre classi",
+    "ordini": 7566,
+    "bps_lordi_per_ordine": 0.47,
+    "bps_netti_per_ordine": 0.03,
+    "euro_100": 102,
+    "intervallo": [
+     98,
+     107
+    ]
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.01,
+    "modello": "attuale",
+    "ordini": 3258,
+    "bps_lordi_per_ordine": 0.46,
+    "bps_netti_per_ordine": 0.03,
+    "euro_100": 101,
+    "intervallo": [
+     99,
+     104
+    ]
+   },
+   {
+    "minuti": 1,
+    "quota_obiettivo": 0.01,
+    "modello": "tre classi",
+    "ordini": 4212,
+    "bps_lordi_per_ordine": 0.48,
+    "bps_netti_per_ordine": 0.04,
+    "euro_100": 102,
+    "intervallo": [
+     99,
+     105
+    ]
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 1.0,
+    "modello": "attuale",
+    "ordini": 7727,
+    "bps_lordi_per_ordine": 0.18,
+    "bps_netti_per_ordine": -0.29,
+    "euro_100": 80,
+    "intervallo": [
+     60,
+     109
+    ]
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 1.0,
+    "modello": "tre classi",
+    "ordini": 7865,
+    "bps_lordi_per_ordine": 0.08,
+    "bps_netti_per_ordine": -0.39,
+    "euro_100": 74,
+    "intervallo": [
+     55,
+     99
+    ]
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.25,
+    "modello": "attuale",
+    "ordini": 9792,
+    "bps_lordi_per_ordine": 0.26,
+    "bps_netti_per_ordine": -0.2,
+    "euro_100": 83,
+    "intervallo": [
+     62,
+     110
+    ]
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.25,
+    "modello": "tre classi",
+    "ordini": 9843,
+    "bps_lordi_per_ordine": 0.29,
+    "bps_netti_per_ordine": -0.17,
+    "euro_100": 84,
+    "intervallo": [
+     66,
+     108
+    ]
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.1,
+    "modello": "attuale",
+    "ordini": 5696,
+    "bps_lordi_per_ordine": 0.37,
+    "bps_netti_per_ordine": -0.09,
+    "euro_100": 95,
+    "intervallo": [
+     79,
+     114
+    ]
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.1,
+    "modello": "tre classi",
+    "ordini": 5759,
+    "bps_lordi_per_ordine": 0.23,
+    "bps_netti_per_ordine": -0.24,
+    "euro_100": 87,
+    "intervallo": [
+     72,
+     104
+    ]
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.05,
+    "modello": "attuale",
+    "ordini": 3256,
+    "bps_lordi_per_ordine": 0.2,
+    "bps_netti_per_ordine": -0.27,
+    "euro_100": 92,
+    "intervallo": [
+     80,
+     104
+    ]
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.05,
+    "modello": "tre classi",
+    "ordini": 3214,
+    "bps_lordi_per_ordine": 0.23,
+    "bps_netti_per_ordine": -0.23,
+    "euro_100": 93,
+    "intervallo": [
+     79,
+     108
+    ]
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.02,
+    "modello": "attuale",
+    "ordini": 1372,
+    "bps_lordi_per_ordine": 0.36,
+    "bps_netti_per_ordine": -0.09,
+    "euro_100": 99,
+    "intervallo": [
+     90,
+     108
+    ]
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.02,
+    "modello": "tre classi",
+    "ordini": 1310,
+    "bps_lordi_per_ordine": 0.55,
+    "bps_netti_per_ordine": 0.09,
+    "euro_100": 101,
+    "intervallo": [
+     92,
+     111
+    ]
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.01,
+    "modello": "attuale",
+    "ordini": 684,
+    "bps_lordi_per_ordine": 0.2,
+    "bps_netti_per_ordine": -0.24,
+    "euro_100": 98,
+    "intervallo": [
+     91,
+     106
+    ]
+   },
+   {
+    "minuti": 15,
+    "quota_obiettivo": 0.01,
+    "modello": "tre classi",
+    "ordini": 644,
+    "bps_lordi_per_ordine": 0.33,
+    "bps_netti_per_ordine": -0.22,
+    "euro_100": 99,
+    "intervallo": [
+     91,
+     106
+    ]
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 1.0,
+    "modello": "attuale",
+    "ordini": 1837,
+    "bps_lordi_per_ordine": 1.78,
+    "bps_netti_per_ordine": 1.31,
+    "euro_100": 127,
+    "intervallo": [
+     93,
+     173
+    ]
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 1.0,
+    "modello": "tre classi",
+    "ordini": 1737,
+    "bps_lordi_per_ordine": 1.12,
+    "bps_netti_per_ordine": 0.64,
+    "euro_100": 112,
+    "intervallo": [
+     81,
+     153
+    ]
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.25,
+    "modello": "attuale",
+    "ordini": 2537,
+    "bps_lordi_per_ordine": 0.43,
+    "bps_netti_per_ordine": -0.02,
+    "euro_100": 100,
+    "intervallo": [
+     79,
+     126
+    ]
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.25,
+    "modello": "tre classi",
+    "ordini": 2617,
+    "bps_lordi_per_ordine": 0.11,
+    "bps_netti_per_ordine": -0.35,
+    "euro_100": 91,
+    "intervallo": [
+     71,
+     117
+    ]
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.1,
+    "modello": "attuale",
+    "ordini": 1787,
+    "bps_lordi_per_ordine": 0.75,
+    "bps_netti_per_ordine": 0.33,
+    "euro_100": 106,
+    "intervallo": [
+     88,
+     128
+    ]
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.1,
+    "modello": "tre classi",
+    "ordini": 1539,
+    "bps_lordi_per_ordine": 0.43,
+    "bps_netti_per_ordine": -0.03,
+    "euro_100": 100,
+    "intervallo": [
+     82,
+     120
+    ]
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.05,
+    "modello": "attuale",
+    "ordini": 1265,
+    "bps_lordi_per_ordine": 1.16,
+    "bps_netti_per_ordine": 0.75,
+    "euro_100": 110,
+    "intervallo": [
+     95,
+     126
+    ]
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.05,
+    "modello": "tre classi",
+    "ordini": 870,
+    "bps_lordi_per_ordine": 2.81,
+    "bps_netti_per_ordine": 2.38,
+    "euro_100": 123,
+    "intervallo": [
+     106,
+     143
+    ]
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.02,
+    "modello": "attuale",
+    "ordini": 720,
+    "bps_lordi_per_ordine": 1.44,
+    "bps_netti_per_ordine": 1.02,
+    "euro_100": 108,
+    "intervallo": [
+     94,
+     122
+    ]
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.02,
+    "modello": "tre classi",
+    "ordini": 418,
+    "bps_lordi_per_ordine": 1.18,
+    "bps_netti_per_ordine": 0.73,
+    "euro_100": 103,
+    "intervallo": [
+     94,
+     113
+    ]
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.01,
+    "modello": "attuale",
+    "ordini": 442,
+    "bps_lordi_per_ordine": 1.97,
+    "bps_netti_per_ordine": 1.59,
+    "euro_100": 107,
+    "intervallo": [
+     98,
+     118
+    ]
+   },
+   {
+    "minuti": 60,
+    "quota_obiettivo": 0.01,
+    "modello": "tre classi",
+    "ordini": 224,
+    "bps_lordi_per_ordine": 1.0,
+    "bps_netti_per_ordine": 0.52,
+    "euro_100": 101,
+    "intervallo": [
+     93,
+     109
+    ]
+   }
+  ],
+  "pari_operazioni_binance": [
+   {
+    "minuti": 1,
+    "quota_operata": 1.0,
+    "n": 125999,
+    "giuste": {
+     "attuale": 55.21,
+     "tre_classi": 55.14,
+     "differenza": -0.08,
+     "intervallo": [
+      -0.24,
+      0.08
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 0.37,
+     "tre_classi": 0.37,
+     "differenza": -0.0,
+     "intervallo": [
+      -0.02,
+      0.02
+     ]
+    }
+   },
+   {
+    "minuti": 1,
+    "quota_operata": 0.25,
+    "n": 31498,
+    "giuste": {
+     "attuale": 61.66,
+     "tre_classi": 61.28,
+     "differenza": -0.38,
+     "intervallo": [
+      -0.75,
+      -0.03
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 0.73,
+     "tre_classi": 0.73,
+     "differenza": 0.0,
+     "intervallo": [
+      -0.03,
+      0.03
+     ]
+    }
+   },
+   {
+    "minuti": 1,
+    "quota_operata": 0.05,
+    "n": 6298,
+    "giuste": {
+     "attuale": 67.45,
+     "tre_classi": 65.59,
+     "differenza": -1.86,
+     "intervallo": [
+      -2.78,
+      -0.96
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 0.96,
+     "tre_classi": 0.98,
+     "differenza": 0.02,
+     "intervallo": [
+      -0.05,
+      0.09
+     ]
+    }
+   },
+   {
+    "minuti": 1,
+    "quota_operata": 0.01,
+    "n": 1258,
+    "giuste": {
+     "attuale": 71.22,
+     "tre_classi": 67.97,
+     "differenza": -3.26,
+     "intervallo": [
+      -5.78,
+      -0.69
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 1.06,
+     "tre_classi": 1.07,
+     "differenza": 0.01,
+     "intervallo": [
+      -0.13,
+      0.14
+     ]
+    }
+   },
+   {
+    "minuti": 15,
+    "quota_operata": 1.0,
+    "n": 132412,
+    "giuste": {
+     "attuale": 50.89,
+     "tre_classi": 50.93,
+     "differenza": 0.05,
+     "intervallo": [
+      -0.27,
+      0.37
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 0.15,
+     "tre_classi": 0.13,
+     "differenza": -0.01,
+     "intervallo": [
+      -0.15,
+      0.12
+     ]
+    }
+   },
+   {
+    "minuti": 15,
+    "quota_operata": 0.25,
+    "n": 33101,
+    "giuste": {
+     "attuale": 52.22,
+     "tre_classi": 52.08,
+     "differenza": -0.15,
+     "intervallo": [
+      -0.79,
+      0.47
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 0.43,
+     "tre_classi": 0.45,
+     "differenza": 0.03,
+     "intervallo": [
+      -0.22,
+      0.26
+     ]
+    }
+   },
+   {
+    "minuti": 15,
+    "quota_operata": 0.05,
+    "n": 6618,
+    "giuste": {
+     "attuale": 53.34,
+     "tre_classi": 53.93,
+     "differenza": 0.59,
+     "intervallo": [
+      -0.93,
+      2.08
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 0.78,
+     "tre_classi": 0.38,
+     "differenza": -0.41,
+     "intervallo": [
+      -1.15,
+      0.27
+     ]
+    }
+   },
+   {
+    "minuti": 60,
+    "quota_operata": 1.0,
+    "n": 132457,
+    "giuste": {
+     "attuale": 50.73,
+     "tre_classi": 50.67,
+     "differenza": -0.06,
+     "intervallo": [
+      -0.66,
+      0.51
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 0.67,
+     "tre_classi": 0.59,
+     "differenza": -0.08,
+     "intervallo": [
+      -0.53,
+      0.35
+     ]
+    }
+   },
+   {
+    "minuti": 60,
+    "quota_operata": 0.25,
+    "n": 33114,
+    "giuste": {
+     "attuale": 51.48,
+     "tre_classi": 51.61,
+     "differenza": 0.13,
+     "intervallo": [
+      -1.0,
+      1.24
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 2.09,
+     "tre_classi": 1.71,
+     "differenza": -0.38,
+     "intervallo": [
+      -1.3,
+      0.45
+     ]
+    }
+   },
+   {
+    "minuti": 60,
+    "quota_operata": 0.05,
+    "n": 6621,
+    "giuste": {
+     "attuale": 53.77,
+     "tre_classi": 52.76,
+     "differenza": -1.01,
+     "intervallo": [
+      -3.82,
+      1.79
+     ]
+    },
+    "bps_lordi": {
+     "attuale": 3.49,
+     "tre_classi": 2.76,
+     "differenza": -0.73,
+     "intervallo": [
+      -2.46,
+      0.95
+     ]
+    }
+   }
+  ]
+ }
+}

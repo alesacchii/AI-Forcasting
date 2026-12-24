@@ -83,7 +83,7 @@ class Orizzonte:
         passo = max(1, self.min // 12)      # sul grafico: una previsione ogni 5 minuti per i 60
         return dict(minuti=self.min, attuale=self.attesa or (self.aperte[-1] if self.aperte else None),
                     storia=self.storia[-15:],
-                    segni=[{k: v.get(k) for k in ("e", "su", "prezzo", "esito")} for v in self.storia[-180:] + self.aperte
+                    segni=[{k: v.get(k) for k in ("e", "su", "prezzo", "esito", "alta")} for v in self.storia[-180:] + self.aperte
                            if "prezzo" in v and (v["e"] + 1) // 60 % passo == 0],
                     conta=self.conta, prova=self.m.cfg.get("prova"), nomi=self.S.NOMI, ordini=self.S.ordini(),
                     curva=self.curva[::max(1, len(self.curva) // 600)] + self.curva[-1:])
