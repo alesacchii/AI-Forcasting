@@ -64,3 +64,7 @@ uv run --group ricerca python ricerca/addestra.py ds
 uv run --group ricerca python ricerca/esame.py ds
 uv run --group ricerca python -m pytest
 ```
+
+## Confronto con reti neurali e foundation model
+
+In `ricerca/reti`: LightGBM contro reti neurali, Chronos-3 e Kronos, sugli stessi minuti (studio giugno-settembre, scelta ottobre, esame novembre). Serve una GPU: `confronto_colab.ipynb` gira su Google Colab.
