@@ -128,6 +128,24 @@ Provate 49 combinazioni per orizzonte, con soglie che si allargano quando il mer
 
 **In parole semplici:** lo stop loss taglia di circa il 40% le perdite peggiori, ma non crea guadagno: le differenze di guadagno medio rientrano nel caso. Il take profit stretto peggiora, perché ferma le poche operazioni che vanno molto bene. Un modello addestrato direttamente sull'esito con le soglie non fa meglio. Entrare e uscire costa 0,20%, almeno 20 volte il guadagno medio. Qui ogni operazione si chiude sempre alla scadenza, quindi paga più commissioni dei portafogli della pagina. Dettagli in `risultati/soglie_*.json`.
 
+## Le stesse previsioni su una borsa senza commissioni (Lighter)
+
+[Lighter](https://lighter.xyz) è una borsa decentralizzata che non fa pagare commissioni sul conto base: resta la differenza tra prezzo di acquisto e di vendita, circa 0,003% per ordine. La pagina fa girare tre regole con 100 € virtuali ciascuna, sui prezzi dal vivo di Lighter. Un modello a parte (`lighter-v1`) stima di quanto si muoverà il prezzo: si opera solo se il movimento atteso è abbastanza grande, e si tiene la posizione finché il segnale non si gira.
+
+| 100 € virtuali, differenza tra acquisto e vendita compresa | Set-ott 2026, usati per scegliere | Nov-dic 2025, mai usati prima | Nov 2026, secondo controllo |
+|---|---|---|---|
+| Decide ogni minuto (regola principale) | 147 € | 109 € | 107 € |
+| Decide ogni 5 secondi | 126 € | 159 € | 89 € |
+| Decide ogni 15 minuti | 132 € | 139 € | 91 € |
+
+**In parole semplici:** il guadagno non è dimostrato. La regola principale nella prova finale rende 0,15% al giorno con un'incertezza di ±0,38%, quindi può essere fortuna. Le regole girano dal vivo proprio per capirlo, e non vanno ritoccate guardando i risultati: servono molti mesi.
+
+- Ogni modello delle prove è allenato sui tre mesi prima del periodo giudicato; `lighter-v1` usa la stessa ricetta su settembre-novembre 2026, quindi nessuna prova riguarda proprio i suoi file.
+- Novembre 2026 è un po' favorito: era già servito a scegliere gli indicatori su Binance.
+- Il prezzo eseguito è quello di 0,6 secondi dopo la decisione. Non sono contati gli interessi periodici (funding) dei contratti di Lighter.
+- A ogni avvio serve un'ora di scambi prima di iniziare. Se Lighter non risponde, il resto del programma continua. Per spegnere questa parte: `python -m predittore.live --senza-lighter`.
+- Operazioni in `dati_live/lighter.csv`, previsioni al minuto in `dati_live/lighter_previsioni.csv`, numeri in `risultati/prova_lighter.json`.
+
 ## Come funziona
 
 1. Riceve ogni secondo prezzo, volumi e acquisti/vendite di 6 criptovalute (BTC, ETH, SOL, XRP, DOGE, BNB): spesso una si muove un attimo prima delle altre.
@@ -169,6 +187,9 @@ uv run --group ricerca python ricerca/orizzonti.py npy ds addestra
 uv run --group ricerca python ricerca/orizzonti.py npy ds esame
 uv run --group ricerca python ricerca/soglie.py npy ds scegli        # take profit e stop loss, senza dicembre
 uv run --group ricerca python ricerca/soglie.py npy ds conferma
+uv run --group ricerca python ricerca/lighter/scarica.py CARTELLA 2025-08-01 2026-01-01        # Lighter: servono anche i dati Binance degli stessi mesi in CARTELLA/npy
+uv run --group ricerca python ricerca/lighter/indicatori.py CARTELLA
+uv run --group ricerca python ricerca/lighter/prova.py CARTELLA 1 92 153 USCITA
 uv run --group ricerca python -m pytest
 ```
 

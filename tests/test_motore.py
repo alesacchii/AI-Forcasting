@@ -1,10 +1,11 @@
 """Prove su dati sintetici: niente sguardi al futuro, dal vivo == simulazione, contabilita' corretta."""
-import csv, gzip, json, os, shutil, time
+import asyncio, csv, gzip, json, os, shutil, time
 import numpy as np, pytest
 from predittore import usdc
 from predittore.confronto import Confronto, stato_mercato
 from predittore.features import SYMBOLS, LOOKBACK, compute, feature_names
 from predittore.libro import Libro
+from predittore.lighter import REGOLE, Lighter, ModelloLighter, compute as lighter_compute
 from predittore.modello import DIR, Modello
 from predittore.motore import Motore
 from predittore.orizzonti import carica
@@ -265,6 +266,7 @@ def test_ricontrollo_buco_nei_dati():
 def test_modelli_registrati():
     """Se fallisce, un modello e' cambiato: va registrato con un nome nuovo (python -m predittore.versioni registra ...)."""
     assert [Modello(os.path.join(DIR, c)).id for c in ("", "usdc", "15", "60")] == ["1m-v1", "1m-v2", "15m-v1", "60m-v1"]
+    assert ModelloLighter().id == "lighter-v1"
     assert all(q["prove"] for q in registro().values())
 
 
@@ -293,3 +295,90 @@ def test_versioni_su_dati_vecchi_e_nuovi(dati, tmp_path):
         R = leggi(f.name); nomi = [c for c in R[0] if not c.startswith("modello") and c != "regole"]
         with open(f, "w", newline="") as h: w = csv.DictWriter(h, nomi, extrasaction="ignore"); w.writeheader(); w.writerows(R)
     r = crea(); uguali(vivo(r), v); assert leggi("previsioni.csv") == P and leggi("confronto.csv") == C
+
+
+class SegnaleFinto:
+    """Al posto del modello di Lighter: un segnale noto, abbastanza forte da far muovere tutte le regole."""
+    id, cfg = "lighter-v1", dict(soglia_alta=1.25)
+
+    def __init__(self): self.dati = []
+
+    def punteggio(self, X):
+        self.dati.append(X[0].copy()); return np.array([3 * np.sin(len(self.dati) / 9)])
+
+
+def _scambi(D, seme=4):
+    """Scambi casuali su Lighter: (secondi unix, prezzo, quantita', ha fretta chi compra)."""
+    g = np.random.default_rng(seme); p = D["BTCUSDT"][:, 0]; k = np.sort(g.integers(0, len(p) * 1000, 6 * len(p))) / 1000; su = g.random(len(k)) < .5
+    return [(T0 + t, round(p[int(t)] * (1 + (3e-5 if a else -3e-5)), 6), float(q), bool(a)) for t, q, a in zip(k, g.exponential(.1, len(k)), su)]
+
+
+def test_lighter_uguale_a_simulazione(dati, tmp_path):
+    """Le tre regole danno gli stessi euro di una simulazione scritta a parte; il resto del programma non cambia."""
+    u, d, F, tutti = _usdc(dati), str(tmp_path), SegnaleFinto(), _scambi(dati); L = Lighter(d, F); S = {}; vero = L._decidi
+    def spia(e, *a):
+        vero(e, *a)
+        if L.ultimo and L.ultimo[0] == e: S[e] = L.ultimo[1]
+    L._decidi = spia
+    m, solo = Motore(Modello(), confronto=Confronto(), ricontrollo=Ricontrollo(), lighter=L), Motore(Modello(), confronto=Confronto(), ricontrollo=Ricontrollo()); j = 0
+    for k in range(len(u)):
+        while j < len(tutti) and tutti[j][0] < T0 + k + 1: L.scambio(*tutti[j]); j += 1
+        for q in (m, solo):
+            if k == LOOKBACK + 5: q.avvia()
+            for s in SYMBOLS: q.ricevi(s, T0 + k, tuple(dati[s][k]))
+            q.ricevi(usdc.USDC, T0 + k, tuple(u[k]))
+    assert L.guasto is None and [v["s"] for v in m.storia] == [v["s"] for v in solo.storia] and m.ricontrollo.stato() == solo.ricontrollo.stato()
+    assert len(S) > 50 and all((e + 1) % 5 == 0 for e in S)
+    def prezzo(t, acquisto): return next(x[1] for x in reversed(tutti) if x[0] <= t and x[3] == acquisto)
+    for r, (ogni, soglia) in REGOLE.items():
+        pos, v, entrata = 0, 100.0, None
+        for e in [e for e in S if (e + 1) % ogni == 0 and e + 1.6 <= L.attese[0][0] - 1e-6]:
+            n = 1 if S[e] > soglia else -1 if S[e] < -soglia else pos
+            if n == pos: continue
+            if pos: v *= np.exp(pos * np.log(prezzo(e + 1.6, pos < 0) / entrata))
+            pos, entrata = n, prezzo(e + 1.6, n > 0)
+        assert L.conti[r]["pos"] == pos and L.conti[r]["valore"] == pytest.approx(v, rel=1e-9)
+    assert L.conti["cinque"]["chiuse"] >= 2
+    e = max(S); i = e - T0; X = F.dati[-1]                 # indicatori: ricalcolati a parte, con le sole righe fino a e
+    M = np.zeros((i + 1, 5)); ab = {}
+    for t, p, q, a in tutti:
+        k = int(t) - T0
+        if k > i: break
+        ab[a] = p; M[k, 1:] += (q, 1, q * a, q * p)
+        if len(ab) == 2: M[k, 0] = sum(ab.values()) / 2
+    for k in range(1, i + 1): M[k, 0] = M[k, 0] or M[k - 1, 0]
+    assert X[184:] == pytest.approx(lighter_compute(dati["BTCUSDT"][:i + 1], M, [(ab[True] - ab[False]) / M[i, 0] * 1e4], [i])[0], rel=1e-3, abs=1e-3)
+    r = Lighter(d, F); assert {k: c["chiuse"] for k, c in r.conti.items()} == {k: c["chiuse"] for k, c in L.conti.items()}
+    F.id = "lighter-v9"; assert not any(c["chiuse"] for c in Lighter(d, F).conti.values())      # modello nuovo, conti nuovi
+    P = Motore(Modello(), d, lighter=r).prestazioni; assert P.conta["lighter-v1"] == pytest.approx(m.prestazioni.conta["lighter-v1"])
+
+
+def test_lighter_assente_o_guasto_non_ferma_il_resto(dati):
+    u = _usdc(dati); rotto = Lighter(modello=SegnaleFinto()); rotto._decidi = lambda *a: 1 / 0
+    M = [Motore(Modello(), confronto=Confronto(), ricontrollo=Ricontrollo(), lighter=x) for x in (None, Lighter(modello=SegnaleFinto()), rotto)]
+    for k in range(LOOKBACK + 200):
+        for m in M:
+            if k == LOOKBACK + 5: m.avvia()
+            for s in SYMBOLS: m.ricevi(s, T0 + k, tuple(dati[s][k]))
+            m.ricevi(usdc.USDC, T0 + k, tuple(u[k]))
+    a, b, c = ([v["s"] for v in m.storia] for m in M); assert len(a) >= 2 and a == b == c
+    assert "ZeroDivisionError" in M[2].stato()["lighter"]["guasto"] and M[1].stato()["lighter"]["manca"] is None
+    async def senza_rete():
+        t = asyncio.create_task(rotto.ascolta("ws://127.0.0.1:9")); await asyncio.sleep(.5); assert not t.done() and not rotto.collegato; t.cancel()
+    asyncio.run(senza_rete())
+
+
+def test_lighter_buco_e_mezzanotte():
+    L = Lighter(modello=SegnaleFinto()); L.scambio(T0 + .1, 100.0, 1, True); L.scambio(T0 + .2, 99.0, 1, False)
+    L._porta("minuto", 1, 100.0, 99.0, T0); assert L.stato()["vivo"]["minuto"]["valore"] == pytest.approx(99)      # si chiuderebbe a 99
+    L.scambio(T0 + 200, 150.0, 1, True); c = L.conti["minuto"]                                                      # buco: chiude all'ultimo prezzo noto
+    assert c["pos"] == 0 and c["valore"] == pytest.approx(99) and L.inizio == T0 + 200 and L.bid is None
+    m = T0 // 86400 * 86400 + 86400 - 1; L._matrice = lambda e: (np.ones((LOOKBACK, 5)), 1.0); L.m.punteggio = lambda X: np.array([9.0])
+    L._decidi(m, np.zeros((1, 173)), np.ones((LOOKBACK, 5)), np.ones((LOOKBACK, 5))); assert set(L.attese[-1][3].values()) == {0}
+
+
+def test_lighter_messaggi():
+    x = lambda n, t, p, a, tipo="trade": dict(trade_id=n, timestamp=T0 * 1000 + t, price=p, size="0.5", is_maker_ask=a, type=tipo)
+    L = Lighter(modello=SegnaleFinto()); d = dict(type="update/trade", trades=[x(2, 300, "99.0", False), x(1, 200, "100.0", True)], liquidation_trades=[x(3, 400, "50", False, "liquidation")])
+    L.messaggio(dict(type="connected")); L.messaggio(d); L.messaggio(d)           # il secondo invio e' un doppione
+    assert (L.ask, L.bid) == (100, 99) and L.sec[T0][2:] == [.5, 1, 0, 49.5]

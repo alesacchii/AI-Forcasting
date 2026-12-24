@@ -1,0 +1,43 @@
+{
+ "cosa": "100 euro virtuali su Lighter, zero commissioni, prezzo 0,6 secondi dopo con differenza acquisto/vendita. Soglie fissate prima di nov-dic 2025.",
+ "periodi": {
+  "scelta": "settembre-ottobre 2026",
+  "conferma": "novembre-dicembre 2025",
+  "controllo": "novembre 2026"
+ },
+ "addestramento": {
+  "scelta": "giugno-agosto 2026",
+  "conferma": "agosto-ottobre 2025",
+  "controllo": "agosto-ottobre 2026"
+ },
+ "limiti": "Nessuna regola e' distinguibile da zero sui 91 giorni di conferma e controllo. Novembre 2026 era gia' servito a scegliere indicatori su Binance.",
+ "regole": {
+  "minuto": {
+   "scelta": 147.2,
+   "conferma": 109.3,
+   "controllo": 107.1,
+   "pb_giorno_conferma": [
+    14.6,
+    37.6
+   ]
+  },
+  "cinque": {
+   "scelta": 126.3,
+   "conferma": 159.3,
+   "controllo": 89.3,
+   "pb_giorno_conferma": [
+    76.3,
+    39.4
+   ]
+  },
+  "quarto": {
+   "scelta": 131.9,
+   "conferma": 138.7,
+   "controllo": 90.8,
+   "pb_giorno_conferma": [
+    53.7,
+    34.4
+   ]
+  }
+ }
+}

@@ -151,5 +151,55 @@
     "n_alta": 13093
    }
   ]
+ },
+ "lighter-v1": {
+  "nome": "Prezzi di Lighter, borsa senza commissioni",
+  "minuti": 1,
+  "data": "2026-12-24",
+  "impronta": "5abaeb96a4bd",
+  "addestrato": "2026-09-01 / 2026-11-29",
+  "indicatori": 202,
+  "soglia_alta": 1.25,
+  "prove": [
+   {
+    "periodo": "novembre-dicembre 2025",
+    "addestrato": "agosto-ottobre 2025",
+    "giuste": 0.50771,
+    "n": 87687,
+    "bps": 0.082,
+    "intervallo": [
+     0.50469,
+     0.51073
+    ],
+    "giuste_alta": 0.50803,
+    "n_alta": 24028
+   },
+   {
+    "periodo": "novembre 2026",
+    "addestrato": "agosto-ottobre 2026",
+    "giuste": 0.50946,
+    "n": 43148,
+    "bps": 0.07,
+    "intervallo": [
+     0.50406,
+     0.51458
+    ],
+    "giuste_alta": 0.50268,
+    "n_alta": 9879
+   },
+   {
+    "periodo": "settembre-ottobre 2026",
+    "addestrato": "giugno-agosto 2026",
+    "giuste": 0.51162,
+    "n": 87682,
+    "bps": 0.075,
+    "intervallo": [
+     0.50784,
+     0.51527
+    ],
+    "giuste_alta": 0.52261,
+    "n_alta": 7893
+   }
+  ]
  }
 }
