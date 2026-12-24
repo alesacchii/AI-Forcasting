@@ -11,6 +11,7 @@ from .modello import Modello
 from .motore import Motore, RIF
 from .orizzonti import carica
 from .rapido import Rapido
+from .ricontrollo import PASSO, Ricontrollo
 from .usdc import USDC
 
 MERCATI = SYMBOLS + [USDC]
@@ -51,7 +52,7 @@ async def ascolta(m, libro):
                         if m.fatto != prima and m.attesa:
                             asyncio.get_running_loop().run_in_executor(None, m.rapido.misura, m.fatto, t0)
                         if x[0] == RIF and x[1] % 60 == 55: asyncio.get_running_loop().run_in_executor(None, m.rapido.borsa.prepara)
-                        if x[0] == RIF and (x[1] + 1) % 60 == 0:
+                        if x[0] == RIF and (x[1] + 1) % PASSO == 0:
                             asyncio.get_running_loop().call_later(.6, m.forza)
                         continue
                     coda.append(x)
@@ -93,7 +94,7 @@ def servi(m, porta):
 def main():
     a = argparse.ArgumentParser(); a.add_argument("--porta", type=int, default=8000)
     a.add_argument("--dati", default=os.path.join(QUI, "..", "dati_live")); a = a.parse_args()
-    m = Motore(Modello(), a.dati, carica(a.dati), Confronto(a.dati), Rapido(a.dati)); servi(m, a.porta)
+    m = Motore(Modello(), a.dati, carica(a.dati), Confronto(a.dati), Rapido(a.dati), Ricontrollo(a.dati)); servi(m, a.porta)
     print(f"Dashboard: http://localhost:{a.porta}   (Ctrl+C per fermare)", flush=True)
     libro = Libro(a.dati)
     try: asyncio.run(ascolta(m, libro))

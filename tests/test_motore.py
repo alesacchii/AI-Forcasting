@@ -9,7 +9,9 @@ from predittore.modello import DIR, Modello
 from predittore.motore import Motore
 from predittore.orizzonti import carica
 from predittore.rapido import Rapido
+from predittore.ricontrollo import Ricontrollo
 from predittore.portafoglio import Portafoglio, RegoleLunghe
+from predittore.versioni import registro
 
 T0 = 1_796_083_200
 
@@ -103,6 +105,11 @@ def test_15_e_60_in_parallelo(dati_lunghi, tmp_path):
         assert sum(o.conta["tutte"][1:]) == len(o.storia)
     for a, b in zip(m.orizzonti, carica(str(tmp_path / "a"))):
         assert b.aperte == a.aperte and b.conta == a.conta
+        f = tmp_path / "a" / f"previsioni_{a.min}.csv"; righe = f.read_bytes().splitlines(); k = m.prestazioni.conta[f"{a.min}m-v1"]
+        assert [k["giuste"], k["n"]] == a.conta["tutte"] and [k["giuste_alta"], k["n_alta"]] == a.conta["alta"]
+        f.write_bytes(b"\r\n".join(r.rsplit(b",", 1)[0] for r in righe) + b"\r\n")      # come prima delle versioni
+        assert Motore(mod, str(tmp_path / "a"), carica(str(tmp_path / "a"))).prestazioni.conta[f"{a.min}m-v1"] == pytest.approx(k)
+        assert f.read_bytes().splitlines() == righe
         assert [q.valore for q in b.S.p.values()] == pytest.approx(a.S.ora)
         # riavvio: se il prezzo alla scadenza c'e' la previsione vale, altrimenti e' scartata
         e = a.aperte[-1]["e"] + 60 * a.min; primo = a.aperte[0]
@@ -187,3 +194,73 @@ def test_libro(tmp_path):
     b.scrivi(); f = sorted((tmp_path / "libro").iterdir()); assert len(f) == 2
     R = [r for q in f for r in csv.DictReader(gzip.open(q, "rt"))]
     assert len(R) == 125 and (R[0]["compra"], R[0]["vende"], R[0]["q_compra5"], R[0]["q_vende20"]) == ("100", "101", "10", "20")
+
+
+def test_ricontrollo_vivo_uguale_a_simulazione(dati, tmp_path):
+    """Le quattro regole dal vivo danno gli stessi conti di una simulazione scritta a parte; previsioni invariate."""
+    u, d, p = _usdc(dati), str(tmp_path), dati["BTCUSDT"][:, 0]; c = Ricontrollo(d); S = {}; vero = c.segnale
+    c.segnale = lambda e, s, nuovo=False, modello=None: (S.__setitem__(e - T0, 5 * s), vero(e, 5 * s, nuovo, modello))   # amplificato: servono anche segnali forti
+    m, solo = Motore(Modello(), confronto=Confronto(), ricontrollo=c), Motore(Modello(), confronto=Confronto())
+    for k in range(len(u)):
+        for q in (m, solo):
+            if k == LOOKBACK + 5: q.avvia()
+            for s in SYMBOLS: q.ricevi(s, T0 + k, tuple(dati[s][k]))
+            q.ricevi(usdc.USDC, T0 + k, tuple(u[k]))
+    assert [v["s"] for v in m.storia] == [v["s"] for v in solo.storia] and m.conta == solo.conta
+    T = sorted(S); assert T == list(range(T[0], len(u), 5)) and (T0 + T[0] + 1) % 5 == 0
+    i = next(k for k in T if (T0 + k + 1) % 60); U = [LOOKBACK - 1]; a = slice(i - LOOKBACK + 1, i + 1)
+    X = np.hstack([compute({s: dati[s][a] for s in SYMBOLS}, U, [T0 + i]), usdc.compute(dati["BTCUSDT"][a], u[a], U)])
+    assert S[i] / 5 == pytest.approx(float(Modello(os.path.join(DIR, "usdc")).punteggio(X)[0]), abs=1e-3)
+    righe = list(csv.DictReader(open(tmp_path / "ricontrollo.csv"))); assert len(righe) >= 5
+    for r in righe:
+        e = int(r["e"]) - T0; v = 1 if S[e] > 0 else -1; g = lambda k: v * (p[k + 1] / p[e + 1] - 1) * 1e4
+        chiudi = next((k for k in range(e + 5, e + 60, 5) if v * S[k] < -.5), e + 60)
+        corre = next(k for k in range(e + 60, e + 601, 5) if v * S[k] < 0 or k == e + 600)
+        for nome, k in (("aspetta", e + 60), ("chiudi", chiudi), ("corre", corre)):
+            assert int(r[f"{nome}_sec"]) == k - e and float(r[f"{nome}_bps"]) == pytest.approx(g(k), abs=1e-6)
+    pos = bps = ordini = 0; E = [k for k in T if k + 1 < len(p)]
+    for k, dopo in zip(E, E[1:] + [None]):
+        n = np.sign(S[k]) if abs(S[k]) > 1.5 else 0 if pos * S[k] < -1 else pos; ordini += abs(n - pos); pos = n
+        if dopo: bps += pos * (p[dopo + 1] / p[k + 1] - 1) * 1e4
+    assert c.forte["ordini"] == ordini > 0 and c.forte["bps"] == pytest.approx(bps)
+    r = Ricontrollo(d); assert r.n == c.n and r.somma == pytest.approx(c.somma)
+
+
+def test_ricontrollo_buco_nei_dati():
+    c = Ricontrollo(); c.segnale(59, 2, True); c.esegui(lambda k: 100.0); assert c.pos == 1 and len(c.aperte) == 1
+    c.segnale(64, -.4); c.esegui(lambda k: 101.0); assert c.forte["bps"] == pytest.approx(100) and "chiudi_bps" not in c.aperte[0]
+    c.segnale(69, -.6); c.esegui(lambda k: 101.0); assert c.aperte[0]["chiudi_sec"] == 10 and c.stato()["adesso"]["chiusa"] == 10
+    c.segnale(200, 0); assert not c.aperte and c.pos == 0 and c.forte["ordini"] == 2 and c.n == 0
+
+
+def test_modelli_registrati():
+    """Se fallisce, un modello e' cambiato: va registrato con un nome nuovo (python -m predittore.versioni registra ...)."""
+    assert [Modello(os.path.join(DIR, c)).id for c in ("", "usdc", "15", "60")] == ["1m-v1", "1m-v2", "15m-v1", "60m-v1"]
+    assert all(q["prove"] for q in registro().values())
+
+
+def test_versioni_su_dati_vecchi_e_nuovi(dati, tmp_path):
+    """Ogni riga porta il modello che l'ha prodotta; i file nati prima si completano e i conti si ricostruiscono uguali."""
+    u, d = _usdc(dati), str(tmp_path); crea = lambda: Motore(Modello(), d, carica(d), Confronto(d), ricontrollo=Ricontrollo(d)); m = crea()
+    def corri(m, da, a, senza_usdc=()):
+        for k in range(da, a):
+            for s in SYMBOLS: m.ricevi(s, T0 + k, tuple(dati[s][k]))
+            if k not in senza_usdc: m.ricevi(usdc.USDC, T0 + k, tuple(u[k]))
+            if (T0 + k + 1) % 60 == 0: m.forza()
+            if k == LOOKBACK + 5: m.avvia()
+    corri(m, 0, len(u), range(LOOKBACK + 400, LOOKBACK + 600))       # USDC sparisce per un po': guida il primo modello
+    leggi = lambda f: list(csv.DictReader(open(tmp_path / f, newline="")))
+    P, C = leggi("previsioni.csv"), leggi("confronto.csv"); assert {r["modello"] for r in P} == {"1m-v1", "1m-v2"}
+    vivo = lambda m: {q["id"]: q["vivo"] for q in m.stato()["modelli"]}
+    def uguali(a, b):
+        assert a.keys() == b.keys()
+        for k in a: assert a[k] == (b[k] and pytest.approx(b[k])), k
+    v = vivo(m); mosse = {r["e"]: r for r in P if r["esito"] in ("giusta", "sbagliata")}
+    for i, col in (("1m-v1", "s_attuale"), ("1m-v2", "s_usdc")):
+        S = {r["e"]: r["s"] for r in P if r["modello"] == i and r["e"] in mosse} | {r["e"]: r[col] for r in C}
+        assert v[i]["n"] == len(S) and v[i]["giuste"] == sum((float(s) > 0) == (float(mosse[e]["mossa_bps"]) > 0) for e, s in S.items())
+    uguali(vivo(crea()), v)
+    for f in tmp_path.glob("*.csv"):                                     # torna al formato di prima delle versioni
+        R = leggi(f.name); nomi = [c for c in R[0] if not c.startswith("modello") and c != "regole"]
+        with open(f, "w", newline="") as h: w = csv.DictWriter(h, nomi, extrasaction="ignore"); w.writeheader(); w.writerows(R)
+    r = crea(); uguali(vivo(r), v); assert leggi("previsioni.csv") == P and leggi("confronto.csv") == C

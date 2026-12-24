@@ -1,6 +1,7 @@
 """Carica il modello e trasforma gli indicatori in una previsione leggibile."""
 import json, os
 import numpy as np, lightgbm as lgb
+from .versioni import versione
 
 DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "modello")
 
@@ -15,6 +16,7 @@ class Modello:
         self.cfg = json.load(open(os.path.join(cartella, "config.json")))
         self.d = carica(os.path.join(cartella, "direzione.txt"))
         self.v = carica(os.path.join(cartella, "ampiezza.txt"))
+        self.id = versione(cartella, self.cfg)
 
     def punteggio(self, X):
         """>0 = salita, <0 = discesa; piu' e' lontano da zero, piu' e' sicuro."""

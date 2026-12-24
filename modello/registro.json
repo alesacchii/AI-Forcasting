@@ -1,0 +1,155 @@
+{
+ "1m-v1": {
+  "nome": "Primo modello, senza prezzi USDC",
+  "minuti": 1,
+  "data": "2026-12-24",
+  "impronta": "132a172afa22",
+  "addestrato": "2026-06-01 / 2026-11-30",
+  "indicatori": 173,
+  "soglia_alta": 1.5551529852647523,
+  "prove": [
+   {
+    "periodo": "1-23 dicembre 2026",
+    "addestrato": "giugno-novembre 2026",
+    "giuste": 0.51171,
+    "n": 33081,
+    "bps": 0.189,
+    "intervallo": [
+     0.50712,
+     0.51616
+    ],
+    "giuste_alta": 0.57759,
+    "n_alta": 580
+   },
+   {
+    "periodo": "settembre-novembre 2026",
+    "addestrato": "da giugno 2026 fino al mese prima",
+    "giuste": 0.54346,
+    "n": 126148,
+    "bps": 0.284
+   },
+   {
+    "periodo": "marzo-maggio 2026",
+    "addestrato": "da gennaio 2026 fino al mese prima",
+    "giuste": 0.533
+   }
+  ]
+ },
+ "1m-v2": {
+  "nome": "Con i prezzi BTC/USDC",
+  "minuti": 1,
+  "data": "2026-12-24",
+  "impronta": "053f74fd3f62",
+  "addestrato": "2026-06-01 / 2026-11-30",
+  "indicatori": 184,
+  "soglia_alta": 1.541017898453239,
+  "prove": [
+   {
+    "periodo": "1-23 dicembre 2026",
+    "addestrato": "giugno-novembre 2026",
+    "giuste": 0.51474,
+    "n": 33081,
+    "bps": 0.188,
+    "intervallo": [
+     0.50924,
+     0.52069
+    ],
+    "giuste_alta": 0.5828,
+    "n_alta": 465
+   },
+   {
+    "periodo": "settembre-novembre 2026",
+    "addestrato": "da giugno 2026 fino al mese prima",
+    "giuste": 0.54569,
+    "n": 126148,
+    "bps": 0.301
+   },
+   {
+    "periodo": "giugno-agosto 2026",
+    "addestrato": "gennaio-maggio 2026",
+    "giuste": 0.546,
+    "n": 132469,
+    "bps": 0.288
+   },
+   {
+    "periodo": "marzo-maggio 2026",
+    "addestrato": "da gennaio 2026 fino al mese prima",
+    "giuste": 0.539
+   }
+  ]
+ },
+ "15m-v1": {
+  "nome": "Primo modello a 15 minuti",
+  "minuti": 15,
+  "data": "2026-12-24",
+  "impronta": "5774fa7b16ff",
+  "addestrato": "2026-06-01 / 2026-11-30",
+  "indicatori": 173,
+  "soglia_alta": 1.6197522674650984,
+  "prove": [
+   {
+    "periodo": "1-23 dicembre 2026",
+    "addestrato": "giugno-novembre 2026",
+    "giuste": 0.51844,
+    "n": 33103,
+    "bps": 0.411,
+    "intervallo": [
+     0.5054,
+     0.53281
+    ],
+    "giuste_alta": 0.54017,
+    "n_alta": 2701
+   },
+   {
+    "periodo": "settembre-novembre 2026",
+    "addestrato": "da giugno 2026 fino al mese prima",
+    "giuste": 0.52164,
+    "n": 130923,
+    "bps": 0.331,
+    "intervallo": [
+     0.51532,
+     0.52765
+    ],
+    "giuste_alta": 0.54711,
+    "n_alta": 13096
+   }
+  ]
+ },
+ "60m-v1": {
+  "nome": "Primo modello a 60 minuti",
+  "minuti": 60,
+  "data": "2026-12-24",
+  "impronta": "a6e237dbd78d",
+  "addestrato": "2026-06-01 / 2026-11-30",
+  "indicatori": 173,
+  "soglia_alta": 1.6179914816663257,
+  "prove": [
+   {
+    "periodo": "1-23 dicembre 2026",
+    "addestrato": "giugno-novembre 2026",
+    "giuste": 0.49339,
+    "n": 33059,
+    "bps": -4.806,
+    "intervallo": [
+     0.46881,
+     0.5173
+    ],
+    "giuste_alta": 0.59553,
+    "n_alta": 1387
+   },
+   {
+    "periodo": "settembre-novembre 2026",
+    "addestrato": "da giugno 2026 fino al mese prima",
+    "giuste": 0.5184,
+    "n": 130934,
+    "bps": 0.678,
+    "intervallo": [
+     0.50518,
+     0.53075
+    ],
+    "giuste_alta": 0.51898,
+    "n_alta": 13093
+   }
+  ]
+ }
+}
