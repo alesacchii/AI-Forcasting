@@ -45,6 +45,19 @@ I risultati si accumulano in `dati_live/` (`previsioni.csv`, `previsioni_15.csv`
 
 Le previsioni si rinnovano ogni minuto, quindi si sovrappongono: 60 previsioni a 60 minuti valgono circa come una sola indipendente. La pagina mostra entrambi i conteggi. Dettagli in `risultati/prova_orizzonti.json` e `risultati/esame_orizzonti.json`.
 
+## Take profit e stop loss a 15 e 60 minuti
+
+Provate 49 combinazioni per orizzonte, con soglie che si allargano quando il mercato è agitato e uscita comunque alla scadenza. Scelte su settembre-ottobre, conferma su novembre (dicembre non usato). Qui le previsioni di direzione, con stop loss alla distanza che il prezzo percorre di solito entro la scadenza:
+
+| Novembre 2026 | 15 min, solo scadenza | 15 min, stop loss | 60 min, solo scadenza | 60 min, stop loss |
+|---|---|---|---|---|
+| Guadagno medio per operazione, prima dei costi | 0,004% | 0,006% | 0,010% | 0,008% |
+| Perdita nell'1% dei casi peggiori, almeno | 0,91% | 0,57% | 1,79% | 1,07% |
+| 100 € senza commissioni | 106,4 € | 107,0 € | 111,4 € | 104,0 € |
+| 100 € con commissioni 0,10% | 0,3 € | 0,3 € | 26,5 € | 24,7 € |
+
+**In parole semplici:** lo stop loss taglia di circa il 40% le perdite peggiori, ma non crea guadagno: le differenze di guadagno medio rientrano nel caso. Il take profit stretto peggiora, perché ferma le poche operazioni che vanno molto bene. Un modello addestrato direttamente sull'esito con le soglie non fa meglio. Entrare e uscire costa 0,20%, almeno 20 volte il guadagno medio. Qui ogni operazione si chiude sempre alla scadenza, quindi paga più commissioni dei portafogli della pagina. Dettagli in `risultati/soglie_*.json`.
+
 ## Come funziona
 
 1. Riceve ogni secondo prezzo, volumi e acquisti/vendite di 6 criptovalute (BTC, ETH, SOL, XRP, DOGE, BNB): spesso una si muove un attimo prima delle altre.
@@ -81,5 +94,7 @@ uv run --group ricerca python ricerca/esame.py ds
 uv run --group ricerca python ricerca/orizzonti.py npy ds scegli     # 15 e 60 minuti, senza dicembre
 uv run --group ricerca python ricerca/orizzonti.py npy ds addestra
 uv run --group ricerca python ricerca/orizzonti.py npy ds esame
+uv run --group ricerca python ricerca/soglie.py npy ds scegli        # take profit e stop loss, senza dicembre
+uv run --group ricerca python ricerca/soglie.py npy ds conferma
 uv run --group ricerca python -m pytest
 ```
