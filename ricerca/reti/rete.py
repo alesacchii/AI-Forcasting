@@ -1,0 +1,96 @@
+"""Reti neurali su GPU. python rete.py TIPO SEME   (TIPO: mlp | tcn | gru | ibrida)
+Pensato per una GPU non usata anche per lo schermo (Google Colab): sul PC di Ale il carico ha causato spegnimenti.
+mlp = i 173 indicatori; tcn/gru = la sequenza grezza secondo per secondo; ibrida = tcn + indicatori."""
+import os, sys, time
+import numpy as np, torch, torch.nn as nn, torch.nn.functional as F
+import comune as c
+G = "cuda" if torch.cuda.is_available() else "cpu"; L = 512; CANALI = 24
+torch.backends.cuda.matmul.allow_tf32 = True
+MEZZA = torch.bfloat16 if G == "cuda" and torch.cuda.get_device_capability()[0] >= 8 else torch.float16   # la T4 di Colab non ha bfloat16
+
+
+def canali():
+    """6 monete x (rendimento, sbilancio acquisti/vendite, volume, scambi), normalizzati solo sul passato."""
+    f = f"{c.RADICE}/canali.npy"
+    if not os.path.exists(f):
+        out = []
+        for m in c.MONETE:
+            d = np.load(f"{c.RADICE}/npy/{m}.npy"); lp = np.log(d[:, 0]); r = np.diff(lp, prepend=lp[0])
+            i = np.arange(len(d)) + 1; j = np.maximum(i - 1800, 0)
+            def media(x):
+                s = np.concatenate([[0.], np.cumsum(x)]); return (s[i] - s[j]) / (i - j)
+            sg = np.sqrt(np.maximum(media(r * r), 0)) + 1e-6; mv, mt = media(d[:, 1]) + 1e-9, media(d[:, 2]) + 1e-9
+            z = (2 * d[:, 3] - d[:, 1]) / mv
+            out += [q.astype(np.float16) for q in (np.clip(r / sg, -10, 10) / 2, np.sign(z) * np.log1p(abs(z)), np.log1p(d[:, 1] / mv), np.log1p(d[:, 2] / mt))]
+        np.save(f, np.stack(out, 1))
+    return torch.from_numpy(np.load(f)).to(G)
+
+
+class Blocco(nn.Module):
+    """convoluzione causale: ogni punto vede solo i precedenti"""
+    def __init__(s, n, d):
+        super().__init__(); s.d = 2 * d; s.n = nn.GroupNorm(1, n); s.a = nn.Conv1d(n, 2 * n, 3, dilation=d); s.b = nn.Conv1d(n, n, 1); s.o = nn.Dropout(.1)
+    def forward(s, x):
+        return x + s.o(s.b(F.glu(s.a(F.pad(s.n(x), (s.d, 0))), 1)))
+
+
+class Rete(nn.Module):
+    def __init__(s, tipo, n=96):
+        super().__init__(); s.tipo = tipo; k = 0
+        if tipo in ("tcn", "ibrida"):
+            s.i = nn.Conv1d(CANALI, n, 4, stride=2); s.t = nn.Sequential(*[Blocco(n, 2 ** j) for j in range(7)]); k += 2 * n
+        if tipo == "gru":
+            s.g = nn.GRU(CANALI, 128, 2, batch_first=True, dropout=.1); k += 128
+        if tipo in ("mlp", "ibrida"):
+            s.f = nn.Sequential(nn.Dropout(.1), nn.Linear(173, 256), nn.LayerNorm(256), nn.SiLU(), nn.Dropout(.3), nn.Linear(256, 128), nn.SiLU()); k += 128
+        s.h = nn.Sequential(nn.LayerNorm(k), nn.Dropout(.3), nn.Linear(k, 64), nn.SiLU(), nn.Linear(64, 2))
+    def forward(s, q, x):
+        z = []
+        if s.tipo in ("tcn", "ibrida"):
+            u = s.t(s.i(F.pad(q.transpose(1, 2), (2, 0)))); z += [u[..., -1], u[..., -30:].mean(-1)]
+        if s.tipo == "gru": z.append(s.g(q)[0][:, -1])
+        if s.tipo in ("mlp", "ibrida"): z.append(s.f(x))
+        return s.h(torch.cat(z, 1))
+
+
+def main(tipo, seme, epoche=6, B=1024, micro=256, prova=0):
+    torch.manual_seed(seme); t0 = time.time()
+    seq = canali() if tipo != "mlp" else None
+    a = c.ADD[-prova * B:] if prova else c.ADD; ve = np.concatenate([c.VAL[:prova], c.ESAME[:prova]]) if prova else c.VE
+    X = c.X(); camp = np.asarray(X[a[::5]]); mu, sd = camp.mean(0), camp.std(0) + 1e-6
+    use = np.concatenate([a, ve]); pos = torch.from_numpy(c.T[use] - c.INIZIO).to(G)
+    Xg = torch.from_numpy(np.clip((np.asarray(X[use]) - mu) / sd, -5, 5)).to(G)
+    y = torch.from_numpy(np.clip(c.Y[use] / c.sigma()[use], -4, 4).astype(np.float32)).to(G)
+    na, passo = len(a), torch.arange(-L + 1, 1, device=G)
+    # la decisione avviene alla chiusura del secondo pos: la finestra finisce li', mai oltre
+    lotto = lambda i: (seq[pos[i, None] + passo].float() if seq is not None else None, Xg[i])
+    m = Rete(tipo).to(G); ema = {k: v.detach().clone() for k, v in m.state_dict().items()}
+    op = torch.optim.AdamW(m.parameters(), 1e-3, weight_decay=.05)
+    sch = torch.optim.lr_scheduler.OneCycleLR(op, 1e-3, total_steps=epoche * (na // B) + 1, pct_start=.15)
+    scala = torch.amp.GradScaler(G, enabled=G == "cuda" and MEZZA == torch.float16)
+    mezza = lambda: torch.autocast(G, MEZZA, enabled=G == "cuda")
+
+    def prevedi():
+        m.eval(); bk = {k: v.detach().clone() for k, v in m.state_dict().items()}; m.load_state_dict(ema)
+        with torch.no_grad(), mezza():
+            o = torch.cat([m(*lotto(torch.arange(i, min(i + 1024, len(use)), device=G))) for i in range(na, len(use), 1024)]).float().cpu().numpy()
+        m.load_state_dict(bk); m.train(); return o
+    v = ve <= c.VAL[-1]; best = (0,)
+    for e in range(epoche):
+        for i in torch.randperm(na, device=G)[:na // B * B].view(-1, B):
+            op.zero_grad()
+            for j in i.split(B if tipo == "mlp" else micro):          # a pezzi: stesso gradiente, meno memoria
+                with mezza(): o = m(*lotto(j)).float()
+                w = (y[j] != 0).float()
+                loss = (F.binary_cross_entropy_with_logits(o[:, 0], (y[j] > 0).float(), reduction="none") * w).mean() + .3 * F.mse_loss(o[:, 1], y[j])
+                scala.scale(loss * len(j) / B).backward()
+            scala.unscale_(op); nn.utils.clip_grad_norm_(m.parameters(), 1.); scala.step(op); scala.update(); sch.step()
+            with torch.no_grad():
+                for k, q in m.state_dict().items(): ema[k].lerp_(q, .002)
+        o = prevedi(); p = o[:, 0] / o[v, 0].std() + o[:, 1] / o[v, 1].std(); r = c.misura(p[v], ve[v])
+        print(f"{tipo} seme {seme} epoca {e + 1} loss {loss.item():.4f} ottobre auc {r['auc']:.4f} acc {r['acc']:.4f} ({time.time() - t0:.0f}s)", flush=True)
+        if r["auc"] > best[0]: best = (r["auc"], p)      # epoca scelta su ottobre; novembre non viene guardato
+    if not prova: c.salva(f"{tipo}_{seme}", best[1])
+
+
+if __name__ == "__main__": main(sys.argv[1], int(sys.argv[2]))
