@@ -7,9 +7,11 @@ Ogni minuto il programma prevede se **Bitcoin (BTC/USDT)** sarà più alto o pi�
 Doppio clic su `avvia.bat`: si apre `http://localhost:8000`. Python non va installato a mano: se ne occupa [uv](https://docs.astral.sh/uv/), e se uv manca `avvia.bat` propone di installarlo.
 Su altri sistemi, con uv installato: `uv run --locked --no-dev python -m predittore.live`.
 
-I risultati si accumulano in `dati_live/` (`previsioni.csv`, `previsioni_15.csv`, `previsioni_60.csv`, `confronto.csv`) e ripartono da dove erano rimasti.
+I risultati si accumulano in `dati_live/` (`previsioni.csv`, `previsioni_15.csv`, `previsioni_60.csv`, `confronto.csv`, `rapido.csv`) e ripartono da dove erano rimasti.
 
 ## Risultati a 1 minuto (esame 1-23 dicembre 2026, mai visto dal modello)
+
+Numeri del primo modello, senza USDC. Quello che guida ora è descritto in "Mercato calmo o agitato".
 
 | Domanda | Risposta |
 |---|---|
@@ -49,7 +51,7 @@ Le previsioni si rinnovano ogni minuto, quindi si sovrappongono: 60 previsioni a
 
 La precisione dipende soprattutto dalla calma del mercato. La pagina mostra un semaforo, basato su quanto si muove di solito Bitcoin in un minuto (ultima mezz'ora):
 
-| Mercato | Movimento tipico | Minuti | Giuste, modello attuale | Giuste, con USDC |
+| Mercato | Movimento tipico | Minuti | Giuste, senza USDC | Giuste, con USDC |
 |---|---|---|---|---|
 | Calmo | meno di 0,02% | 22% | 58,4% | 59,2% |
 | Normale | 0,02-0,05% | 56% | 53,9% | 54,1% |
@@ -57,7 +59,15 @@ La precisione dipende soprattutto dalla calma del mercato. La pagina mostra un s
 
 Prova su settembre-novembre 2026, sempre con modelli che non avevano visto il mese giudicato. Dal 16 novembre i minuti calmi sono quasi spariti, quindi il semaforo va confermato dal vivo. Anche nei minuti calmi il guadagno medio (circa 0,003%) resta molto sotto le commissioni.
 
-**Modello "con USDC":** guarda anche il prezzo di Bitcoin in USDC. In prova è migliore di 0,2 punti (± 0,1), troppo poco per sostituire subito quello attuale: fa le stesse previsioni in parallelo, senza muovere il portafoglio, e il confronto si accumula in `dati_live/confronto.csv`.
+**Modello "con USDC":** guarda anche il prezzo di Bitcoin in USDC, perché BTC/USDT a volte resta un attimo indietro e poi lo rincorre. Guida le previsioni a 1 minuto e il portafoglio; quello senza USDC resta a confronto in `dati_live/confronto.csv` (colonna `attuale`) e subentra se mancano i dati in USDC.
+
+| Giuste a 1 minuto | Senza USDC | Con USDC | Differenza |
+|---|---|---|---|
+| Marzo-maggio 2026, conferma su mesi mai usati | 53,3% | 53,9% | +0,6 ± 0,15 |
+| Settembre-novembre 2026 | 54,3% | 54,6% | +0,2 ± 0,1 |
+| 1-23 dicembre 2026 | 51,2% | 51,5% | +0,3 ± 0,2 |
+
+**Prova di velocità:** la simulazione entra un secondo dopo la previsione. Sui dati storici entrare subito varrebbe 0,6-0,7 punti in più. Una volta al minuto il programma chiede alla borsa il prezzo appena la previsione è pronta, e la pagina confronta i due casi sugli stessi minuti (`dati_live/rapido.csv`).
 
 **Libro ordini:** una riga al secondo per BTC/USDT e BTC/USDC (prezzi migliori e quantità in attesa) in `dati_live/libro/`, compressa e scritta una volta al minuto. Serve a capire, dopo qualche settimana, se aiuta davvero a 60 secondi. Per eliminarla basta cancellare la cartella.
 
@@ -111,6 +121,7 @@ uv run --group ricerca python ricerca/addestra.py ds
 uv run --group ricerca python ricerca/esame.py ds
 uv run --group ricerca python ricerca/usdc.py npy ds scegli          # modello con USDC, senza dicembre
 uv run --group ricerca python ricerca/usdc.py npy ds addestra
+uv run --group ricerca python ricerca/esame_usdc.py npy ds
 uv run --group ricerca python ricerca/orizzonti.py npy ds scegli     # 15 e 60 minuti, senza dicembre
 uv run --group ricerca python ricerca/orizzonti.py npy ds addestra
 uv run --group ricerca python ricerca/orizzonti.py npy ds esame

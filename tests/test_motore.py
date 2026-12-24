@@ -1,5 +1,5 @@
 """Prove su dati sintetici: niente sguardi al futuro, dal vivo == simulazione, contabilita' corretta."""
-import csv, gzip, os, shutil
+import csv, gzip, os, shutil, time
 import numpy as np, pytest
 from predittore import usdc
 from predittore.confronto import Confronto, stato_mercato
@@ -8,6 +8,7 @@ from predittore.libro import Libro
 from predittore.modello import DIR, Modello
 from predittore.motore import Motore
 from predittore.orizzonti import carica
+from predittore.rapido import Rapido
 from predittore.portafoglio import Portafoglio, RegoleLunghe
 
 T0 = 1_796_083_200
@@ -128,24 +129,44 @@ def test_usdc_senza_futuro(dati):
     assert np.array_equal(a, usdc.compute(b, w, [i]))
 
 
-def test_confronto_non_cambia_il_modello_attuale(dati, tmp_path):
-    """Previsioni attuali identiche con e senza confronto; conteggi, file e ripartenza coerenti."""
-    u, d = _usdc(dati), str(tmp_path); m = Motore(Modello(), d, confronto=Confronto(d)); solo = Motore(Modello())
+class Finta:
+    p = None
+
+    def prezzo(self):
+        if self.p is None: raise OSError
+        return self.p
+
+
+def test_guida_usdc_e_confronto(dati, tmp_path):
+    """Guida il modello con USDC, l'altro e' identico a quando girava da solo; file, conteggi e ripartenza coerenti."""
+    u, d = _usdc(dati), str(tmp_path); solo = Motore(Modello()); m = Motore(Modello(), d, confronto=Confronto(d), rapido=Rapido(d, Finta()))
     for k in range(len(u)):
         for q in (m, solo):
             if k == LOOKBACK + 5: q.avvia()
             for s in SYMBOLS: q.ricevi(s, T0 + k, tuple(dati[s][k]))
         m.ricevi(usdc.USDC, T0 + k, tuple(u[k]))
-    assert m.storia and [v["s"] for v in m.storia] == [v["s"] for v in solo.storia]
-    righe = list(csv.DictReader(open(tmp_path / "confronto.csv")))
-    assert len(righe) == len(m.storia)
-    for r, v in zip(righe, m.storia):
+        if m.attesa: m.rapido.borsa.p = dati["BTCUSDT"][k, 0]; m.rapido.misura(m.attesa["e"], time.perf_counter())   # ingresso immediato
+    righe, p = list(csv.DictReader(open(tmp_path / "confronto.csv"))), dati["BTCUSDT"][:, 0]
+    assert m.storia and len(righe) == len(m.storia) == len(solo.storia)
+    for r, v, w in zip(righe, m.storia, solo.storia):
         i = v["e"] - T0; X = compute({s: dati[s][i - LOOKBACK + 1:i + 1] for s in SYMBOLS}, [LOOKBACK - 1], [v["e"]])
         U = usdc.compute(dati["BTCUSDT"][i - LOOKBACK + 1:i + 1], u[i - LOOKBACK + 1:i + 1], [LOOKBACK - 1])
-        s = float(m.confronto.m.punteggio(np.hstack([X, U]))[0])
-        assert float(r["s_usdc"]) == pytest.approx(s, abs=1e-3)
-        assert int(r["usdc"]) == int((v["mossa_bps"] > 0) == (s > 0)) and int(r["attuale"]) == int(v["esito"] == "giusta")
+        assert v["s"] == pytest.approx(float(Modello(os.path.join(DIR, "usdc")).punteggio(np.hstack([X, U]))[0]), abs=1e-3)
+        assert float(r["s_attuale"]) == pytest.approx(w["s"])
+        assert int(r["usdc"]) == int(v["esito"] == "giusta") and int(r["attuale"]) == int(w["esito"] == "giusta")
     assert Confronto(d).conta == m.confronto.conta
+    R = list(csv.DictReader(open(tmp_path / "rapido.csv")))
+    assert len(R) == len(m.storia) - 1 and Rapido(d).conta == m.rapido.conta
+    for r in R:
+        i = int(r["e"]) - T0; assert int(r["rapido"]) == int((p[i + 60] > p[i]) == (r["su"] == "1"))
+    r = Motore(Modello(), d, confronto=Confronto(d)); assert r.conta == m.conta          # stesso modello: si continua
+    assert Motore(Modello(), d).conta["tutte"] == [0, 0]                                   # modello diverso: si riparte
+
+
+def test_rapido_senza_rete():
+    r = Rapido(borsa=Finta())
+    for e in (59, 119, 179): r.misura(e, 0); r.verifica(dict(e=e, su=True, esito="giusta"))
+    assert r.stato()["n"] == 0
 
 
 def test_senza_usdc_si_prevede_lo_stesso(dati, tmp_path):
@@ -153,7 +174,8 @@ def test_senza_usdc_si_prevede_lo_stesso(dati, tmp_path):
     for k in range(LOOKBACK + 200):
         if k == LOOKBACK + 5: m.avvia()
         for s in SYMBOLS: m.ricevi(s, T0 + k, tuple(dati[s][k]))
-    assert len(m.storia) >= 2 and m.stato()["calma"]["stato"] and not any(q["usdc"][1] for q in m.confronto.conta.values())
+    assert [v["s"] for v in m.storia] == [float(m.confronto.senza.punteggio(compute({s: dati[s][v["e"] - T0 - LOOKBACK + 1:v["e"] - T0 + 1] for s in SYMBOLS}, [LOOKBACK - 1], [v["e"]]))[0]) for v in m.storia]
+    assert len(m.storia) >= 2 and m.stato()["calma"]["riserva"] and not any(q["usdc"][1] for q in m.confronto.conta.values())
 
 
 def test_semaforo(): assert [stato_mercato(v) for v in (1.9, 2, 4.9, 5)] == ["calmo", "normale", "normale", "agitato"]
