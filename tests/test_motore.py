@@ -4,7 +4,8 @@ import numpy as np, pytest
 from predittore.features import SYMBOLS, LOOKBACK, compute, feature_names
 from predittore.modello import DIR, Modello
 from predittore.motore import Motore
-from predittore.portafoglio import Portafoglio
+from predittore.orizzonti import carica
+from predittore.portafoglio import Portafoglio, RegoleLunghe
 
 T0 = 1_796_083_200
 
@@ -68,3 +69,45 @@ def test_moneta_in_ritardo(dati):
 def test_portafoglio():
     p = Portafoglio(costo_bps=10); p.imposta(1); p.minuto(.01); p.imposta(-1); p.minuto(-.01)
     assert p.valore == pytest.approx(100 * .999 * 1.01 * .998 * 1.01) and p.ordini == 3
+
+
+@pytest.fixture(scope="module")
+def dati_lunghi():
+    g = np.random.default_rng(5); n = LOOKBACK + 3 * 3600; D = {}
+    for j, s in enumerate(SYMBOLS):
+        v = g.exponential(2, n); p = 100 * (j + 1) * np.exp(np.cumsum(g.normal(0, 1e-4, n)))
+        D[s] = np.column_stack([p, v, g.integers(1, 50, n), v * g.random(n), v * p])
+    return D
+
+
+def test_15_e_60_in_parallelo(dati_lunghi, tmp_path):
+    """Verifiche esatte alla scadenza, 1 minuto invariato, ripartenza e buco di connessione gestiti."""
+    D, mod = dati_lunghi, Modello(); n = len(D["BTCUSDT"]); p = D["BTCUSDT"][:, 0]
+    m = Motore(mod, str(tmp_path / "a"), carica(str(tmp_path / "a"))); solo = Motore(mod)
+    for k in range(n):
+        for q in (m, solo):
+            if k == LOOKBACK + 5: q.avvia()
+            for s in SYMBOLS: q.ricevi(s, T0 + k, tuple(D[s][k]))
+    assert m.conta == solo.conta and [v["s"] for v in m.storia] == [v["s"] for v in solo.storia]
+    for o in m.orizzonti:
+        assert len(o.storia) + len(o.aperte) == len(m.storia) + 1 and len(o.aperte) == o.min and not o.conta["scartate"]
+        for v in o.storia:
+            i = v["e"] - T0; r = p[i + 1 + o.sec] / p[i + 1] - 1
+            X = compute({s: D[s][i - LOOKBACK + 1:i + 1] for s in SYMBOLS}, [LOOKBACK - 1], [v["e"]])
+            assert v["s"] == pytest.approx(float(o.m.punteggio(X)[0]), abs=1e-3)
+            assert v["mossa_bps"] == pytest.approx(r * 1e4) and v["esito"] == ("giusta" if (r > 0) == v["su"] else "sbagliata")
+        assert sum(o.conta["tutte"][1:]) == len(o.storia)
+    for a, b in zip(m.orizzonti, carica(str(tmp_path / "a"))):
+        assert b.aperte == a.aperte and b.conta == a.conta
+        assert [q.valore for q in b.S.p.values()] == pytest.approx(a.S.ora)
+        # riavvio: se il prezzo alla scadenza c'e' la previsione vale, altrimenti e' scartata
+        e = a.aperte[-1]["e"] + 60 * a.min; primo = a.aperte[0]
+        b.prevedi(X, e, False); b.ingresso(lambda sec: None if sec == primo["e"] + a.sec + 1 else 50.0)
+        assert b.conta["scartate"] == 1 and b.conta["tutte"][1] == a.conta["tutte"][1] + a.min - 1
+
+
+def test_regole_lunghe():
+    r = RegoleLunghe(costo_bps=10); r.scadenza(100, True, False, 0); r.scadenza(101, False, True, 0)
+    v = dict(zip(r.NOMI, r.valori(99.99)))
+    assert v["senza_costi"] == pytest.approx(101 * 1.01) and v["con_costi"] == pytest.approx(100 * .999 * 1.01 * .998 * 1.01)
+    assert v["sicure"] == pytest.approx(100 * .999 * 1.01) and v["prudente"] == 100 and v["compra_e_tieni"] == pytest.approx(99.99)

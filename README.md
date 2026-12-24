@@ -1,15 +1,15 @@
 # AI-Forcasting
 
-Ogni minuto il programma prevede se **Bitcoin (BTC/USDT)** sarà più alto o più basso 60 secondi dopo, e verifica la previsione dal vivo. Usa solo dati gratuiti e **soldi virtuali**: non invia ordini.
+Ogni minuto il programma prevede se **Bitcoin (BTC/USDT)** sarà più alto o più basso tra **1, 15 e 60 minuti**, e verifica ogni previsione dal vivo. I tre orizzonti girano insieme: nella pagina si clicca su uno per vederne grafici e portafoglio. Usa solo dati gratuiti e **soldi virtuali**: non invia ordini.
 
 ## Avvio (Windows)
 
 Doppio clic su `avvia.bat`: si apre `http://localhost:8000`. Python non va installato a mano: se ne occupa [uv](https://docs.astral.sh/uv/), e se uv manca `avvia.bat` propone di installarlo.
 Su altri sistemi, con uv installato: `uv run --locked --no-dev python -m predittore.live`.
 
-I risultati si accumulano in `dati_live/previsioni.csv` e ripartono da dove erano rimasti.
+I risultati si accumulano in `dati_live/` (`previsioni.csv`, `previsioni_15.csv`, `previsioni_60.csv`) e ripartono da dove erano rimasti.
 
-## Risultati dell'esame (1-23 dicembre 2026, mai visto dal modello)
+## Risultati a 1 minuto (esame 1-23 dicembre 2026, mai visto dal modello)
 
 | Domanda | Risposta |
 |---|---|
@@ -30,12 +30,28 @@ I risultati si accumulano in `dati_live/previsioni.csv` e ripartono da dove eran
 
 **In parole semplici:** il segnale esiste ma è molto più piccolo delle commissioni. La regola lenta ha guadagnato in un mese in cui Bitcoin è sceso del 21%: stare sempre al ribasso avrebbe reso 119,91 €, quindi non è una prova di abilità. Provata anche l'idea di usare il segnale per scegliere il momento di un acquisto già deciso: nessun vantaggio misurabile (-0,18 ± 0,47 punti base).
 
+## Risultati a 15 e 60 minuti (stesso esame, 1-23 dicembre 2026)
+
+| | 1 minuto | 15 minuti | 60 minuti |
+|---|---|---|---|
+| Previsioni giuste (intervallo 95%) | 51,2% (50,7-51,6%) | 51,8% (50,5-53,3%) | 49,3% (46,9-51,7%) |
+| Quando è molto sicuro | 57,8% (54,2-60,7%) | 54,0% (50,4-57,8%) | 59,6% (51,1-67,5%) |
+| Guadagno medio per previsione, prima dei costi | 0,002% | 0,004% | -0,048% |
+| Movimento tipico del prezzo | - | 0,19% | 0,40% |
+| 100 € a ogni scadenza, senza commissioni | 181,62 € | 95,67 € | 88,50 € |
+| 100 € a ogni scadenza, commissioni 0,10% | 0,00 € | 26,22 € | 56,46 € |
+
+**In parole semplici:** nessuno dei due è profittevole. A 15 minuti c'è un piccolo segnale: 52,2% anche su settembre-novembre, con modelli che non avevano visto quei mesi. Ma a dicembre ha detto "scende" il 78% delle volte in un mese di ribasso, e il vantaggio su chi dice sempre "scende" (+0,5 punti, da -0,9 a +1,8) non è dimostrato. A 60 minuti non ha battuto il caso; il 59,6% "molto sicuro" viene da pochi episodi e in settembre-novembre era solo 51,9%.
+
+Le previsioni si rinnovano ogni minuto, quindi si sovrappongono: 60 previsioni a 60 minuti valgono circa come una sola indipendente. La pagina mostra entrambi i conteggi. Dettagli in `risultati/prova_orizzonti.json` e `risultati/esame_orizzonti.json`.
+
 ## Come funziona
 
 1. Riceve ogni secondo prezzo, volumi e acquisti/vendite di 6 criptovalute (BTC, ETH, SOL, XRP, DOGE, BNB): spesso una si muove un attimo prima delle altre.
 2. Ne ricava 173 indicatori, normalizzati sulla volatilità del momento.
 3. Due modelli LightGBM votano insieme: uno stima la direzione, l'altro l'ampiezza.
-4. Il prezzo di ingresso è quello di un secondo **dopo** la previsione, come succederebbe davvero.
+4. Gli stessi indicatori alimentano altre due coppie di modelli, per 15 e 60 minuti. I loro portafogli decidono solo allo scoccare del quarto d'ora o dell'ora.
+5. Il prezzo di ingresso è quello di un secondo **dopo** la previsione, come succederebbe davvero.
 
 ## Limiti da conoscere
 
@@ -62,5 +78,8 @@ uv run --group ricerca python ricerca/confronta.py ds      # scelta del mercato,
 uv run --group ricerca python ricerca/migliora_btc.py ds   # scelta del modello, su novembre
 uv run --group ricerca python ricerca/addestra.py ds
 uv run --group ricerca python ricerca/esame.py ds
+uv run --group ricerca python ricerca/orizzonti.py npy ds scegli     # 15 e 60 minuti, senza dicembre
+uv run --group ricerca python ricerca/orizzonti.py npy ds addestra
+uv run --group ricerca python ricerca/orizzonti.py npy ds esame
 uv run --group ricerca python -m pytest
 ```

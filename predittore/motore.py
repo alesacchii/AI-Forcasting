@@ -13,11 +13,12 @@ from .features import SYMBOLS, LOOKBACK, compute
 from .portafoglio import Strategie
 
 RIF = "BTCUSDT"
+STORIA_RIF = 3 * 3600 + 120   # secondi di prezzo tenuti per il grafico a 60 minuti
 
 
 class Motore:
-    def __init__(self, modello, cartella=None):
-        self.m, self.dir = modello, cartella
+    def __init__(self, modello, cartella=None, orizzonti=()):
+        self.m, self.dir, self.orizzonti = modello, cartella, orizzonti   # orizzonti: 15 e 60 minuti
         self.righe = {s: {} for s in SYMBOLS}
         self.ultimo = {s: 0 for s in SYMBOLS}
         self.pronto = False
@@ -71,14 +72,19 @@ class Motore:
         tardi = self.ultimo[RIF] > e
         self.attesa = dict(e=e, s=s, su=s > 0, fiducia=acc, bps=bps, alta=abs(s) >= self.m.cfg["soglia_alta"],
                            tardi=tardi, calcolo_ms=round((time.perf_counter() - t0) * 1e3, 1))
+        for o in self.orizzonti: o.prevedi(X, e, tardi)
         if tardi: self._ingresso()
-        for R in self.righe.values():
-            for k in [k for k in R if k < e - LOOKBACK - 120]: del R[k]
+        for nome, R in self.righe.items():
+            for k in [k for k in R if k < e - (STORIA_RIF if nome == RIF else LOOKBACK + 120)]: del R[k]
 
     def _prezzo(self, sec):
         R = self.righe[RIF]
         while sec not in R: sec -= 1
         return float(R[sec][0])
+
+    def _prezzo_o_niente(self, sec):
+        """Per le scadenze lunghe: tollera pochi secondi mancanti, non un buco di connessione."""
+        return next((float(self.righe[RIF][k][0]) for k in range(sec, sec - 6, -1) if k in self.righe[RIF]), None)
 
     def _ingresso(self):
         n, self.attesa = self.attesa, None
@@ -101,6 +107,7 @@ class Motore:
         self.curva = (self.curva + [[n["e"] + 1] + [q.valore for q in self.S.p.values()] + [100 * p / self.prezzo0]])[-10080:]
         self.aperta = n
         if self.dir: self._salva(v)
+        for o in self.orizzonti: o.ingresso(self._prezzo_o_niente)
 
     # ---- memoria su disco
     def _salva(self, v):
@@ -128,6 +135,8 @@ class Motore:
         R = self.righe[RIF]; b = self.ultimo[RIF]
         return dict(ora=b, pronto=self.pronto, prezzo=R[b][0] if b in R else None,
                     prezzi=[[k, R[k][0]] for k in range(b - 1800, b + 1, 5) if k in R],
+                    prezzi_lunghi=[[k, R[k][0]] for k in range(b - 10800, b + 1, 20) if k in R],
+                    lunghi=[o.stato() for o in self.orizzonti], prova=self.m.cfg.get("prova"),
                     attuale=self.attesa or self.aperta, storia=self.storia[-60:], conta=self.conta,
                     nomi=dict(self.S.NOMI, compra_e_tieni="Compra Bitcoin e tieni"),
                     ordini={k: q.ordini for k, q in self.S.p.items()},
