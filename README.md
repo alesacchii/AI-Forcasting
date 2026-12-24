@@ -234,6 +234,19 @@ Accanto alle previsioni al minuto gira una strategia che decide **una volta al g
 - Gli ordini sotto i 10 € non si fanno, perché le borse li rifiutano: con 100 € capita spesso, e a volte la strategia resta fuori anche se una tendenza c'è.
 - Decisioni in `dati_live/tendenza.csv`, numeri in `risultati/prova_tendenza.json`, da rifare con `uv run --group ricerca python ricerca/tendenza.py`.
 
+### Due regole lente di paragone
+
+Accanto a `t1` girano altre due regole, ciascuna con 100 € virtuali suoi e gli stessi costi. Una tabella nella pagina le mette a confronto.
+
+| 100 € virtuali (calo massimo) | 2021-2023 | 2024 - novembre 2026 |
+|---|---|---|
+| `t1` tendenza, da 7 a 56 giorni | 226 € (-21%) | 192 € (-25%) |
+| `t2` solo tendenza, da 7 a 120 giorni, al massimo 2 volte il capitale | 222 € (-20%) | 214 € (-16%) |
+| `a1` regola di Astra: Bitcoin sopra o sotto la media di 120 giorni | 329 € (-38%) | 165 € (-41%) |
+
+- `t1` e `t2` si somigliano molto: la differenza tra le due può essere fortuna. Con altri periodi al posto di 7-120 giorni `t2` rende circa la metà.
+- Regole in `predittore/lente.py`, fissate il 24/12/2026 e da non ritoccare. Decisioni in `dati_live/lenta_t2.csv` e `dati_live/lenta_a1.csv`, numeri in `risultati/prova_lente.json`.
+
 ## Come funziona
 
 1. Riceve ogni secondo prezzo, volumi e acquisti/vendite di 6 criptovalute (BTC, ETH, SOL, XRP, DOGE, BNB): spesso una si muove un attimo prima delle altre.

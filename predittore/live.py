@@ -6,6 +6,7 @@ import argparse, asyncio, json, os, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from .confronto import Confronto
 from .features import SYMBOLS, LOOKBACK
+from .lente import crea as crea_lente
 from .libro import FLUSSI, Libro
 from .lighter import Lighter
 from .modello import Modello
@@ -39,6 +40,7 @@ async def ascolta(m, libro):
     import websockets
     lighter = asyncio.create_task(m.lighter.ascolta()) if m.lighter else None      # per conto suo: se cade, qui non cambia nulla
     tendenza = asyncio.create_task(m.tendenza.segui(time.time)) if m.tendenza else None
+    lente = [asyncio.create_task(x.segui(time.time)) for x in m.lente]
     pausa = 1
     while True:
         try:
@@ -101,7 +103,8 @@ def main():
     a.add_argument("--dati", default=os.path.join(QUI, "..", "dati_live")); a = a.parse_args()
     m = Motore(Modello(), a.dati, carica(a.dati), Confronto(a.dati), Rapido(a.dati), Ricontrollo(a.dati),
                None if a.senza_lighter else Lighter(a.dati), selezione=Selezione(a.dati),
-               tendenza=Tendenza(a.dati, con_interessi=not a.senza_lighter)); servi(m, a.porta)
+               tendenza=Tendenza(a.dati, con_interessi=not a.senza_lighter),
+               lente=crea_lente(a.dati, con_interessi=not a.senza_lighter)); servi(m, a.porta)
     print(f"Dashboard: http://localhost:{a.porta}   (Ctrl+C per fermare)", flush=True)
     libro = Libro(a.dati)
     try: asyncio.run(ascolta(m, libro))
