@@ -342,7 +342,7 @@ def test_lighter_uguale_a_simulazione(dati, tmp_path):
 
 def test_lighter_assente_o_guasto_non_ferma_il_resto(dati):
     u = _usdc(dati); rotto = Lighter(modello=SegnaleFinto()); rotto._decidi = lambda *a: 1 / 0
-    M = [Motore(Modello(), confronto=Confronto(), lighter=x) for x in (None, Lighter(modello=SegnaleFinto()), rotto)]
+    M = [Motore(Modello(), confronto=Confronto(), ricontrollo=Ricontrollo(), lighter=x) for x in (None, Lighter(modello=SegnaleFinto()), rotto)]
     for k in range(LOOKBACK + 200):
         for m in M:
             if k == LOOKBACK + 5: m.avvia()

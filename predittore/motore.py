@@ -24,7 +24,7 @@ class Motore:
         self.m, self.dir, self.orizzonti = modello, cartella, orizzonti   # orizzonti: 15 e 60 minuti
         self.confronto, self.rapido = confronto, rapido   # semaforo e modelli con/senza USDC; prova di ingresso immediato
         self.ricontrollo, self.passo = ricontrollo, 0     # controlli ogni 5 secondi; ultimo gia' fatto
-        self.lighter = lighter                            # regole sui prezzi di un'altra borsa; mai necessarie al resto
+        self.lighter = lighter                            # regole su un'altra borsa, mai necessarie al resto; ogni 5 s solo con ricontrollo
         if confronto: self.m = confronto.m                # guida il modello con USDC
         self.nome = "usdc" if confronto else "base"
         self.righe = {s: {} for s in SYMBOLS + [USDC]}
@@ -124,15 +124,14 @@ class Motore:
     def _ricontrolla(self, sec):
         """Ogni 5 secondi rifa' la previsione a 1 minuto. Allo scoccare del minuto l'ha gia' fatta _prevedi."""
         e = (sec + 1) // PASSO * PASSO - 1
-        if not (self.ricontrollo or self.lighter) or e <= self.passo: return
+        if not self.ricontrollo or e <= self.passo: return
         self.passo = e
         if self.ultimo[RIF] > e or (e + 1) % 60 == 0: return      # in ritardo: si decide al prossimo controllo
         try: M = {s: self._matrice(s, e) for s in SYMBOLS}; X = compute(M, [LOOKBACK - 1], [e])
         except ValueError: return
-        if self.ricontrollo:
-            s = self.confronto.punteggio(X, M[RIF], self._usdc(e)) if self.confronto else float(self.m.punteggio(X)[0])
-            self.ricontrollo.segnale(e, s)
         if self.lighter: self.lighter.controlla(e, X, M[RIF], self._usdc(e))
+        s = self.confronto.punteggio(X, M[RIF], self._usdc(e)) if self.confronto else float(self.m.punteggio(X)[0])
+        self.ricontrollo.segnale(e, s)
 
     def _usdc(self, e):
         if self.ultimo[USDC] < e - 30: return None      # mercato fermo o assente: guida il modello senza USDC
