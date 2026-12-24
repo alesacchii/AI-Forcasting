@@ -1,7 +1,8 @@
 """Prove su dati sintetici: niente sguardi al futuro, dal vivo == simulazione, contabilita' corretta."""
+import os, shutil
 import numpy as np, pytest
 from predittore.features import SYMBOLS, LOOKBACK, compute, feature_names
-from predittore.modello import Modello
+from predittore.modello import DIR, Modello
 from predittore.motore import Motore
 from predittore.portafoglio import Portafoglio
 
@@ -26,6 +27,15 @@ def test_nessuno_sguardo_al_futuro(dati):
     D = {s: d.copy() for s, d in dati.items()}
     for d in D.values(): d[i + 1:] *= 3
     assert np.array_equal(a, compute(D, [i], [T0]))
+
+
+def test_modello_con_fine_riga_windows(dati, tmp_path):
+    shutil.copytree(DIR, tmp_path / "m")
+    for n in ("direzione.txt", "ampiezza.txt"):
+        b = open(os.path.join(DIR, n), "rb").read().replace(b"\r\n", b"\n")
+        (tmp_path / "m" / n).write_bytes(b.replace(b"\n", b"\r\n"))
+    X = compute(dati, [LOOKBACK], [T0])
+    assert np.array_equal(Modello(str(tmp_path / "m")).punteggio(X), Modello().punteggio(X))
 
 
 def test_vivo_uguale_a_simulazione(dati, tmp_path):
