@@ -73,6 +73,28 @@ Prova su settembre-novembre 2026, sempre con modelli che non avevano visto il me
 
 Provati senza un vantaggio che giustifichi la complicazione: futures Binance (+0,2 punti), Coinbase, profondità dei futures, orario, flussi di denaro, più storia. I numeri della tabella sono in `risultati/prova_usdc.json`.
 
+## Versioni dei modelli
+
+Ogni previsione salvata in `dati_live/` porta la versione del modello che l'ha prodotta (colonna `modello`), e la pagina mostra le prestazioni di ognuno, in prova e dal vivo. I file nati prima delle versioni si completano da soli al primo avvio.
+
+| Versione | Orizzonte | Cosa usa | Addestrato su | Giuste, set-nov 2026 | Giuste, 1-23 dic 2026 | Ruolo |
+|---|---|---|---|---|---|---|
+| `1m-v1` | 1 minuto | 173 indicatori | giu-nov 2026 | 54,3% | 51,2% | a confronto |
+| `1m-v2` | 1 minuto | 173 + 11 dal mercato BTC/USDC | giu-nov 2026 | 54,6% | 51,5% | in uso |
+| `15m-v1` | 15 minuti | 173 indicatori | giu-nov 2026 | 52,2% | 51,8% | in uso |
+| `60m-v1` | 60 minuti | 173 indicatori | giu-nov 2026 | 51,8% | 49,3% | in uso |
+
+Nelle prove di settembre-novembre la stessa ricetta è stata riaddestrata ogni volta solo sui mesi precedenti. Tutte le prove, con periodo e dati di addestramento, sono in `modello/registro.json`.
+
+Il programma riconosce la versione dall'impronta dei file: un modello cambiato senza registrarlo appare come "non registrato". Dopo un nuovo addestramento:
+
+```
+uv run python -m predittore.versioni                                              # elenco delle versioni
+uv run python -m predittore.versioni registra 1m-v3 modello/usdc "cosa cambia"    # poi aggiungi le prove nel registro
+```
+
+Anche le regole del ricontrollo hanno una versione (`r1`): se le soglie cambiano, i risultati non si mescolano.
+
 ## Ricontrollare durante il minuto
 
 Ogni 5 secondi il programma rifà la previsione a 1 minuto con i dati più recenti e la pagina confronta quattro regole, senza ordini reali e senza cambiare i portafogli esistenti. Soglie scelte su aprile-maggio 2026 e misurate una volta sola su giugno-agosto, mesi mai usati prima per giudicare:

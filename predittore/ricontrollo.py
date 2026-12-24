@@ -10,11 +10,13 @@ al minuto (due ordini); per "forte" un'operazione sono due ordini qualsiasi.
 Le soglie vengono da aprile-maggio 2026, confermate su giugno-agosto: risultati/prova_ricontrollo.json.
 """
 import csv, json, os
+from .versioni import aggiungi_colonne
 
 PASSO, MINUTO, MASSIMO, BUCO = 5, 60, 600, 15      # secondi
 GIRATA, ENTRA, ESCI = .5, 1.5, 1.0                  # forza del segnale, come il punteggio del modello
 REGOLE = ("aspetta", "chiudi", "corre")
-COLONNE = ["e", "su"] + [f"{r}_{k}" for r in REGOLE for k in ("bps", "sec")]
+COLONNE = ["e", "su"] + [f"{r}_{k}" for r in REGOLE for k in ("bps", "sec")] + ["modello", "regole"]
+VERSIONE = "r1"      # da cambiare insieme alle soglie: i risultati di regole diverse non si mescolano
 PROVA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "risultati", "prova_ricontrollo.json")
 
 
@@ -26,9 +28,11 @@ class Ricontrollo:
         self.aperte, self.pos, self.segnato = [], 0, None      # segnato: ultimo prezzo a cui e' aggiornata "forte"
         self.ultimo, self.attesa = None, None                   # ultimo controllo; decisione che aspetta il prezzo
         self.prova = json.load(open(PROVA))["conferma"]["centesimi_su_100_euro"]
+        aggiungi_colonne(self.file, COLONNE[-2:], lambda q: dict(modello="1m-v2", regole="r1"))
         if self.file and os.path.exists(self.file):
             with open(self.file, newline="") as h:
                 for v in csv.DictReader(h):
+                    if v["regole"] != VERSIONE: continue
                     try: b = {r: float(v[f"{r}_bps"]) for r in REGOLE}
                     except (TypeError, ValueError): continue    # riga troncata da uno spegnimento
                     self._conta(b)
@@ -38,14 +42,14 @@ class Ricontrollo:
         self.n += 1
         for r in REGOLE: self.somma[r] += b[r]
 
-    def segnale(self, e, s, nuovo=False):
+    def segnale(self, e, s, nuovo=False, modello=None):
         """Punteggio con i dati fino al secondo e. nuovo: e' lo scoccare del minuto, si apre un'operazione."""
         if self.ultimo is not None and e - self.ultimo > BUCO: self._interrompi()
-        self.ultimo, self.attesa = e, (e, s, nuovo)
+        self.ultimo, self.attesa = e, (e, s, nuovo, modello)
 
     def esegui(self, prezzo):
         """prezzo(secondo): da chiamare quando il secondo dopo la decisione e' chiuso."""
-        (e, s, nuovo), self.attesa = self.attesa, None; p = prezzo(e + 1)
+        (e, s, nuovo, modello), self.attesa = self.attesa, None; p = prezzo(e + 1)
         for o in self.aperte:
             eta, contro = e - o["e"], -s if o["su"] else s
             if eta >= MINUTO:
@@ -54,7 +58,7 @@ class Ricontrollo:
                 if contro > 0 or eta >= MASSIMO: self._chiudi(o, "corre", p, eta)
             elif contro > GIRATA: self._chiudi(o, "chiudi", p, eta)
         for o in [o for o in self.aperte if "corre_bps" in o]: self._finita(o)
-        if nuovo: self.aperte.append(dict(e=e, su=s > 0, prezzo=p))
+        if nuovo: self.aperte.append(dict(e=e, su=s > 0, prezzo=p, modello=modello, regole=VERSIONE))
         if self.segnato: self.forte["bps"] += self.pos * (p / self.segnato - 1) * 1e4
         self.segnato = p
         pos = 1 if s > ENTRA else -1 if s < -ENTRA else 0 if self.pos * s < -ESCI else self.pos
@@ -84,5 +88,5 @@ class Ricontrollo:
         o = self.aperte[-1] if self.aperte else None; k = self.forte["ordini"]
         vivo = {r: dict(cent=self.somma[r] / self.n if self.n else None, n=self.n) for r in REGOLE}
         vivo["forte"] = dict(cent=2 * self.forte["bps"] / k if k else None, n=k // 2)
-        return dict(vivo=vivo, prova=self.prova, posizione=self.pos,
+        return dict(regole=VERSIONE, vivo=vivo, prova=self.prova, posizione=self.pos,
                     adesso=o and dict(e=o["e"], su=o["su"], eta=self.ultimo - o["e"], chiusa=o.get("chiudi_sec")))

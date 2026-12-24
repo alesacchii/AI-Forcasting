@@ -16,6 +16,7 @@ svg{width:100%;display:block;overflow:visible;touch-action:none}svg text{fill:va
 table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:6px 8px;border-top:1px solid var(--g);white-space:nowrap}th{border:0;color:var(--t2);font-weight:400}td:first-child,th:first-child{text-align:left}
 .sc{overflow-x:auto}.plot{position:relative}.tip{position:absolute;pointer-events:none;background:var(--s);border:1px solid var(--g);border-radius:6px;padding:6px 10px;font-size:13px;white-space:nowrap;display:none;top:0;z-index:2}
 .wrap td:first-child{white-space:normal}
+details{margin-top:10px}summary{cursor:pointer;font-size:14px}
 @media(max-width:720px){.top{grid-template-columns:1fr}}
 </style></head><body><main>
 <header><h1>Bitcoin tra 1, 15 e 60 minuti</h1><span class="k" id="st" role="status">Collegamento in corso</span></header>
@@ -25,13 +26,16 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 <section id="sc" hidden><h2>Il mercato è calmo o agitato?</h2><div class="k" id="sm"></div>
 <div class="sc"><table><thead><tr><th>Mercato</th><th>Con USDC, in prova</th><th>Senza USDC, in prova</th><th>Con USDC, dal vivo</th><th>Senza USDC, dal vivo</th><th>Minuti dal vivo</th></tr></thead><tbody id="tc"></tbody></table></div>
 <div class="k">Previsioni a 1 minuto. "In prova" = settembre-novembre 2026, mesi che i modelli non avevano visto. Il modello "con USDC" guarda anche il prezzo di Bitcoin in USDC: guida previsioni e portafoglio. Quello senza resta a confronto.</div><p class="k" id="rp" style="margin:10px 0 0"></p></section>
+<section id="sv" hidden><h2>Quale modello ha fatto cosa</h2><div class="k">Ogni previsione salvata porta la versione del modello che l'ha prodotta. "In prova" è l'esame più recente, su giorni che il modello non aveva visto. Il guadagno medio è prima delle commissioni.</div>
+<div class="sc"><table class="wrap"><thead><tr><th>Modello</th><th>Addestrato su</th><th>Giuste in prova</th><th>Guadagno in prova</th><th>Giuste dal vivo</th><th>Guadagno dal vivo</th><th>Previsioni dal vivo</th></tr></thead><tbody id="tv"></tbody></table></div>
+<details><summary>Tutte le prove di ogni modello</summary><div class="sc"><table><thead><tr><th>Modello</th><th>Periodo di prova</th><th>Addestrato, per quella prova, su</th><th>Giuste</th><th>Guadagno medio</th><th>Previsioni</th></tr></thead><tbody id="tw"></tbody></table></div></details></section>
 <section id="sr" hidden><h2>Meglio aspettare la fine del minuto o ricontrollare?</h2><div class="k" id="ra"></div>
 <div class="sc"><table class="wrap"><thead><tr><th>Regola</th><th>In prova</th><th>Dal vivo</th><th>Dal vivo, commissioni 0,10%</th><th>Operazioni dal vivo</th></tr></thead><tbody id="tr"></tbody></table></div>
 <div class="k">Centesimi guadagnati in media da un'operazione di 100 €, senza commissioni tranne dove indicato. Entrare e uscire allo 0,10% costa 20 centesimi. "In prova" = giugno-agosto 2026, mesi che il modello di prova non aveva visto. Ogni 5 secondi la previsione viene rifatta con i dati più recenti. Nessun ordine reale.</div></section>
 <section><h2 id="tpz">Prezzo di Bitcoin</h2><div class="k">I triangoli sono le previsioni: in su o in giù. Verde pieno = giusta, rosso vuoto = sbagliata, grigio = in attesa o non valida.</div><div class="plot" id="pz"></div></section>
 <section><h2 id="tpf">100 € virtuali</h2><div class="k">Nessun ordine reale. "Allo scoperto" (guadagnare quando scende) è un'ipotesi della simulazione.<span id="att"></span></div><div class="leg" id="leg"></div><div class="plot" id="pf"></div>
 <div class="sc"><table class="wrap"><thead><tr><th>Regola</th><th>Valore</th><th>Ordini</th></tr></thead><tbody id="tp"></tbody></table></div></section>
-<section><h2 id="ttb">Ultime previsioni</h2><div class="sc"><table><thead><tr><th>Ora</th><th>Previsione</th><th>Fiducia</th><th>Movimento reale</th><th>Esito</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<section><h2 id="ttb">Ultime previsioni</h2><div class="sc"><table><thead><tr><th>Ora</th><th>Modello</th><th>Previsione</th><th>Fiducia</th><th>Movimento reale</th><th>Esito</th></tr></thead><tbody id="tb"></tbody></table></div></section>
 </main><script>
 const $=i=>document.getElementById(i),ora=(s,x)=>new Date(s*1e3).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',...(x?{second:'2-digit'}:{})}),
 f=(v,d=2)=>v.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}),pc=v=>f(v*100,1)+'%';
@@ -71,7 +75,12 @@ const REG={aspetta:'Aspetta sempre 60 secondi (oggi)',chiudi:'Chiudi prima se la
 function ricontrollo(r){$('sr').hidden=!r;if(!r)return;const a=r.adesso,c=v=>v==null?'–':(v>0?'+':'')+f(v);
  $('ra').textContent=(a?`Operazione delle ${ora(a.e+1)}, ${a.su?'▲ sale':'▼ scende'}: ${a.chiusa!=null&&a.chiusa<60?`chiusa dopo ${a.chiusa} s, la previsione si è girata`:'continua, la previsione regge'}.`:'La prima operazione si apre allo scoccare del minuto.')+` Con la regola del segnale forte: ${r.posizione>0?'comprato':r.posizione<0?'allo scoperto':'fuori dal mercato'}.${r.vivo.aspetta.n<1000?' Dal vivo i casi sono ancora pochi per giudicare.':''}`;
  $('tr').innerHTML=Object.keys(REG).map(k=>{const v=r.vivo[k];return`<tr><td>${REG[k]}</td><td>${c(r.prova[k])}</td><td>${c(v.cent)}</td><td>${c(v.cent==null?null:v.cent-20)}</td><td>${v.n}</td></tr>`}).join('')}
-function disegna(d){calma(d.calma);rapido(d.rapido);ricontrollo(d.ricontrollo);const O=orizzonti(d);let o=O.find(q=>q.minuti==scelto)||O[0];
+const perc=v=>v==null?'–':(v>0?'+':'')+f(v/100,4)+'%',data=s=>new Date(s+'T12:00').toLocaleDateString('it-IT',{month:'short',year:'2-digit'}),esc=s=>String(s??'').replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+let versioniPrima='';
+function versioni(L){$('sv').hidden=!L;if(!L)return;const j=JSON.stringify(L);if(j===versioniPrima)return;versioniPrima=j;
+ $('tv').innerHTML=L.map(m=>{const p=(m.prove||[])[0],v=m.vivo||{n:0};return`<tr><td><b>${esc(m.id)}</b> (${m.ruolo})<br><span class="k">${esc(m.nome||'Modello cambiato senza registrarlo')}</span></td><td>${m.addestrato?m.addestrato.split(' / ').map(data).join(' - '):'–'}</td><td>${p?pc(p.giuste):'–'}</td><td>${p?perc(p.bps):'–'}</td><td>${quota([v.giuste,v.n])}</td><td>${v.n?perc(v.somma_bps/v.n):'–'}</td><td>${v.n.toLocaleString('it-IT')}</td></tr>`}).join('');
+ $('tw').innerHTML=L.flatMap(m=>(m.prove||[]).map(p=>`<tr><td>${esc(m.id)}</td><td>${esc(p.periodo)}</td><td>${esc(p.addestrato)}</td><td>${pc(p.giuste)}</td><td>${perc(p.bps)}</td><td>${p.n?p.n.toLocaleString('it-IT'):'–'}</td></tr>`)).join('')}
+function disegna(d){calma(d.calma);rapido(d.rapido);versioni(d.modelli);ricontrollo(d.ricontrollo);const O=orizzonti(d);let o=O.find(q=>q.minuti==scelto)||O[0];
  const box=$('carte');if(box.children.length!=O.length)box.innerHTML=O.map(q=>`<button class="card" data-m="${q.minuti}"><span class="k"></span><span class="dir"></span><span class="k"></span><span class="k due"><b></b> giuste dal vivo<br><span></span></span></button>`).join('');
  O.forEach((q,i)=>{const b=box.children[i],t=carta(q,d),el=[b.children[0],b.children[1],b.children[2],b.querySelector('b'),b.querySelector('.due span')];
   el.forEach((x,j)=>{if(x.textContent!==t[j])x.textContent=t[j]});b.setAttribute('aria-pressed',q===o)});
@@ -84,7 +93,7 @@ function disegna(d){calma(d.calma);rapido(d.rapido);ricontrollo(d.ricontrollo);c
  $('leg').innerHTML=S.map(s=>`<span><i style="background:${s.col}"></i>${s.nome}</span>`).join('');linee('pf',S,null,(v,s)=>f(v,s<.01?3:s<1?2:0)+' €');
  const u=o.curva.at(-1);$('tp').innerHTML=u?K.map((k,i)=>`<tr><td>${o.nomi[k]}</td><td>${f(u[i+1])} €</td><td>${o.ordini[k]??1}</td></tr>`).join(''):'';
  const E={giusta:'✓ Giusta',sbagliata:'✗ Sbagliata',pari:'= Prezzo fermo',scartata:'Non valida'};
- $('tb').innerHTML=o.storia.slice(-15).reverse().map(s=>`<tr><td>${ora(s.e+1)}</td><td>${s.su?'▲ Sale':'▼ Scende'}</td><td>${pc(s.fiducia)}</td><td>${s.mossa_bps==null?'–':(s.mossa_bps>0?'+':'')+f(s.mossa_bps/100,3)+'%'}</td><td>${E[s.esito]}</td></tr>`).join('')||'<tr><td colspan="5">La prima verifica arriva quando scade la prima previsione.</td></tr>'}
+ $('tb').innerHTML=o.storia.slice(-15).reverse().map(s=>`<tr><td>${ora(s.e+1)}</td><td>${esc(s.modello||'–')}</td><td>${s.su?'▲ Sale':'▼ Scende'}</td><td>${pc(s.fiducia)}</td><td>${s.mossa_bps==null?'–':(s.mossa_bps>0?'+':'')+f(s.mossa_bps/100,3)+'%'}</td><td>${E[s.esito]}</td></tr>`).join('')||'<tr><td colspan="6">La prima verifica arriva quando scade la prima previsione.</td></tr>'}
 async function giro(){let d;try{d=await(await fetch('stato.json')).json()}catch{$('st').textContent='Programma fermo: riavvialo per continuare';return}
  if(d.ora!==ultimaOra){ultimaOra=d.ora;ultimoDato=Date.now()}
  $('st').textContent=!d.pronto?'Raccolgo l’ultima ora di dati…':Date.now()-ultimoDato>8e3?'Dati fermi: connessione in ripristino':`Dal vivo · ${f(d.prezzo)} $ · ${ora(d.ora,1)}`;

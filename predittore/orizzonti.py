@@ -9,6 +9,7 @@ Tempi come per 1 minuto: ingresso un secondo dopo la previsione, uscita `minuti`
 import csv, json, os
 from .modello import DIR, Modello
 from .portafoglio import RegoleLunghe
+from .versioni import aggiungi_colonne
 
 MINUTI = (15, 60)
 
@@ -21,11 +22,12 @@ class Orizzonte:
         self.aperte = []          # aspettano la scadenza, dalla piu' vecchia
         self.storia, self.curva = [], []
         self.conta = dict(tutte=[0, 0], alta=[0, 0], pari=0, scartate=0)
+        self.prestazioni = None   # conti per versione, condivisi con il motore
         if cartella: self._riprendi()
 
     def prevedi(self, X, e, tardi):
         s = float(self.m.punteggio(X)[0]); acc, bps = self.m.fiducia(s)
-        self.attesa = dict(e=e, s=s, su=s > 0, fiducia=acc, bps=bps, alta=abs(s) >= self.m.cfg["soglia_alta"], tardi=tardi)
+        self.attesa = dict(e=e, s=s, su=s > 0, fiducia=acc, bps=bps, alta=abs(s) >= self.m.cfg["soglia_alta"], tardi=tardi, modello=self.m.id)
 
     def ingresso(self, prezzo_a):
         """prezzo_a(sec) -> prezzo di chiusura di quel secondo, o None se quel dato manca."""
@@ -42,6 +44,7 @@ class Orizzonte:
                     ok = (r > 0) == v["su"]; v["esito"] = "giusta" if ok else "sbagliata"
                     for k in ["tutte"] + ["alta"] * v["alta"]:
                         self.conta[k][0] += ok; self.conta[k][1] += 1
+                    if self.prestazioni: self.prestazioni.aggiungi(v["modello"], v["e"], v["s"], v["mossa_bps"], v["alta"])
             chiuse.append(v)
         self.storia = (self.storia + chiuse)[-1440:]
         if n["tardi"] or p is None: self.conta["scartate"] += 1
@@ -58,7 +61,7 @@ class Orizzonte:
         if chiuse:
             f = self._file(f"previsioni_{self.min}.csv"); nuovo = not os.path.exists(f)
             with open(f, "a", newline="") as h:
-                w = csv.DictWriter(h, ["e", "su", "s", "fiducia", "bps", "alta", "tardi", "prezzo", "uscita", "mossa_bps", "esito"])
+                w = csv.DictWriter(h, ["e", "su", "s", "fiducia", "bps", "alta", "tardi", "prezzo", "uscita", "mossa_bps", "esito", "modello"])
                 if nuovo: w.writeheader()
                 w.writerows(chiuse)
         d = dict(aperte=self.aperte, storia=self.storia[-300:], curva=self.curva, conta=self.conta, p=self.S.salva())
@@ -67,10 +70,13 @@ class Orizzonte:
         os.replace(f + ".tmp", f)
 
     def _riprendi(self):
+        prima = f"{self.min}m-v1"     # l'unica versione esistita prima che si segnasse
+        aggiungi_colonne(self._file(f"previsioni_{self.min}.csv"), ["modello"], lambda q: dict(modello=prima))
         f = self._file(f"stato_{self.min}.json")
         if not os.path.exists(f): return
         d = json.load(open(f))
         self.aperte, self.storia, self.curva, self.conta = d["aperte"], d["storia"], d["curva"], d["conta"]
+        for v in self.aperte + self.storia: v.setdefault("modello", prima)
         self.S.riprendi(d["p"])   # si riparte senza posizioni; le previsioni aperte restano verificabili
 
     def stato(self):
