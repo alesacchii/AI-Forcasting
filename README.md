@@ -9,6 +9,55 @@ Su altri sistemi, con uv installato: `uv run --locked --no-dev python -m preditt
 
 I risultati si accumulano in `dati_live/` (`previsioni.csv`, `previsioni_15.csv`, `previsioni_60.csv`, `confronto.csv`, `rapido.csv`, `ricontrollo.csv`) e ripartono da dove erano rimasti.
 
+## Segnali selezionati a 1 minuto (modello `1m-v3`)
+
+Nella pagina scegli **1 minuto** e guarda **Segnali selezionati**. La scheda in alto usa il modello `1m-v2`, che guida i portafogli e a sua volta dice **Attendi** quando il segnale è debole (vedi "Su, giù o attendi"). I due modelli possono non essere d'accordo. Il nuovo `1m-v3` ha conti propri in `dati_live/selezione.csv`. Non invia ordini.
+
+Il nuovo LightGBM stima direttamente la direzione su 234 indicatori. Ai 184 precedenti aggiunge la pressione degli scambi, il tempo trascorso dall'ultimo movimento di oltre un centesimo e i volumi scambiati nel frattempo su BTC/USDT e BTC/USDC. Se il punteggio di salita è almeno 0,61 indica **Sale**, se è al massimo 0,39 indica **Scende**, altrimenti **Attendi**. Il punteggio è una soglia di selezione, non una garanzia di precisione.
+
+### Cosa ha ottenuto sui dati storici
+
+| Periodo 2026 | Segnali / minuti | Copertura | Pari | Direzioni giuste | Precisione (intervallo 95%) | Tutti i minuti |
+|---|---:|---:|---:|---:|---:|---:|
+| Gennaio–febbraio | 5.057 / 84.958 | 5,95% | 676 | 2.964 / 4.381 | 67,7% (65,2–69,4%) | 53,4% |
+| Marzo–maggio | 11.372 / 132.418 | 8,59% | 782 | 6.569 / 10.590 | 62,0% (60,9–63,1%) | 53,7% |
+| 1–23 dicembre | 49 / 33.058 | 0,15% | 0 | 30 / 49 | 61,2% (44,4–73,5%) | 51,7% |
+| Totale | 16.478 / 250.434 | 6,58% | 1.458 | 9.563 / 15.020 | **63,7%** | **53,3%** |
+
+La precisione esclude i pareggi come nel resto del progetto. Sul totale dei segnali emessi, compresi quelli a prezzo fermo, il 58,0% è finito nella direzione indicata. Gli intervalli ricampionano giornate intere 10.000 volte. La copertura comprende anche i pareggi.
+
+- Sviluppo su ottobre–novembre 2026 con addestramento giugno–settembre. La soglia è stata fissata prima delle tre prove. Nella seconda metà di novembre, con la stessa soglia, i nuovi indicatori hanno portato i segnali valutabili da 182 a 260 e la precisione dal 64,3% al 62,7%.
+- Gennaio–maggio è una verifica retrospettiva della ricetta, applicata con pesi addestrati su settembre–dicembre 2025. Marzo–maggio è un controllo supplementare. La scelta della ricetta è successiva nel calendario a questi mesi.
+- Solo dicembre usa esattamente il modello distribuito, addestrato su giugno–novembre 2026. Quel mese era già stato esaminato in altre prove del progetto. I segnali sono comparsi in 16 giorni su 23, con 4 rialzi corretti su 9 e 26 ribassi su 40. Il campione è troppo piccolo per concludere che il 60% regga dal vivo.
+- Ogni blocco di dati richiede un'ora iniziale di storia. Il modello osserva fino al secondo `:59`, entra alla chiusura del secondo seguente e misura la direzione 60 secondi dopo l'ingresso. Dal vivo vengono scartati i ritardi, i mercati assenti alla decisione e le interruzioni dei prezzi BTC durante il minuto.
+
+### Confronto con il modello attuale, a parità di operazioni
+
+Verifica separata su gennaio-giugno 2024: stessa ricetta di `1m-v3`, addestrata ogni mese sui mesi precedenti da ottobre 2023, con la soglia già fissata a 0,61. A ogni mese il modello attuale fa lo stesso numero di operazioni (16.074 in tutto, pareggi esclusi):
+
+| | `1m-v2` | `1m-v3` | Differenza (intervallo 95%) |
+|---|---|---|---|
+| Giuste | 65,5% | 66,7% | +1,2 punti (da +0,6 a +1,8) |
+| Guadagno medio lordo | 0,0097% | 0,0097% | 0 (da -0,0008% a +0,0009%) |
+
+`1m-v3` sceglie quindi un po' meglio la direzione, ma non guadagna di più: per questo resta a confronto e non guida i portafogli. Numeri in `risultati/prova_attendi.json`.
+
+### Stop loss e take profit virtuali
+
+La distanza di riferimento è il prezzo d'ingresso moltiplicato per la volatilità stimata sui rendimenti al secondo dell'ultima mezz'ora, riportata a 60 secondi. I livelli rimangono fissi. Per un rialzo lo **stop** è una distanza sotto l'ingresso e il **take profit** una distanza e mezza sopra. Per un ribasso si invertono. Con ingresso a 50.000 USDT e movimento tipico dello 0,04%, i livelli per un rialzo sono 49.980 e 50.030 USDT.
+
+Si controllano le chiusure al secondo. La prima soglia raggiunta fa uscire al prezzo del secondo successivo, al più tardi al secondo 60. Il prezzo eseguito può oltrepassare lo stop. Le uscite anticipate non cambiano la verifica della direzione a 60 secondi.
+
+| Media per segnale in punti base | A scadenza, lordo | Con soglie, lordo | Con soglie, netto | Peggior caso lordo prima → dopo |
+|---|---:|---:|---:|---:|
+| Gennaio–febbraio | +0,63 | +0,59 | −19,41 | −22,30 → −12,68 |
+| Marzo–maggio | +0,59 | +0,56 | −19,44 | −52,90 → −13,55 |
+| 1–23 dicembre | −0,10 | +1,43 | −18,57 | −43,11 → −8,98 |
+
+Un punto base vale lo 0,01%. I costi ipotizzati sono 10 punti base per lato sul capitale iniziale, senza spread o prestito. **La media netta è negativa in tutti e tre i periodi.** Le soglie hanno limitato la perdita peggiore nelle prove e ridotto leggermente la media lorda nei primi due periodi.
+
+Dettagli in [risultati/selezione.json](risultati/selezione.json). Per ripetere la misura con i dati già pronti, esegui `uv run --locked --group ricerca python -m ricerca.selezione rapporto dati_ricerca`. Per ricostruire i dati e i pesi di controllo da zero, vedi [le istruzioni di ricerca](ricerca/SELEZIONE.md).
+
 ## Risultati a 1 minuto (esame 1-23 dicembre 2026, mai visto dal modello)
 
 Numeri del primo modello, senza USDC. Quello che guida ora è descritto in "Mercato calmo o agitato".
@@ -100,6 +149,7 @@ Ogni previsione salvata in `dati_live/` porta la versione del modello che l'ha p
 |---|---|---|---|---|---|---|
 | `1m-v1` | 1 minuto | 173 indicatori | giu-nov 2026 | 54,3% | 51,2% | a confronto |
 | `1m-v2` | 1 minuto | 173 + 11 dal mercato BTC/USDC | giu-nov 2026 | 54,6% | 51,5% | in uso |
+| `1m-v3` | 1 minuto | 234 indicatori, direzione e filtro | giu-nov 2026 | – | 51,7% su tutti, 61,2% sui segnali | a confronto |
 | `15m-v1` | 15 minuti | 173 indicatori | giu-nov 2026 | 52,2% | 51,8% | in uso |
 | `60m-v1` | 60 minuti | 173 indicatori | giu-nov 2026 | 51,8% | 49,3% | in uso |
 
@@ -109,7 +159,7 @@ Il programma riconosce la versione dall'impronta dei file: un modello cambiato s
 
 ```
 uv run python -m predittore.versioni                                              # elenco delle versioni
-uv run python -m predittore.versioni registra 1m-v3 modello/usdc "cosa cambia"    # poi aggiungi le prove nel registro
+uv run python -m predittore.versioni registra 1m-v4 modello/usdc "cosa cambia"    # poi aggiungi le prove nel registro
 ```
 
 Anche le regole del ricontrollo hanno una versione (`r1`): se le soglie cambiano, i risultati non si mescolano.

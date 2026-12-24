@@ -21,6 +21,20 @@ details{margin-top:10px}summary{cursor:pointer;font-size:14px}
 </style></head><body><main>
 <header><h1>Bitcoin tra 1, 15 e 60 minuti</h1><span class="k" id="st" role="status">Collegamento in corso</span></header>
 <div class="top" id="carte" role="group" aria-label="Scegli l'orizzonte da vedere nei grafici"></div>
+<section id="filtro" hidden>
+<header><h2>Segnali selezionati a 1 minuto, secondo modello</h2><span class="k" id="fmod"></span></header>
+<div class="k">Un altro modello, più severo, risponde alla stessa domanda della scheda "Tra 1 minuto". I due possono non essere d'accordo: qui i conti sono a parte e i portafogli seguono la scheda.</div>
+<div class="top" style="margin:12px 0">
+<div><div class="k">Segnale adesso</div><div class="n" id="fdir"></div><div class="k" id="finfo"></div></div>
+<div><div class="k">Direzioni giuste a 60 s</div><div class="n" id="facc"></div><div class="k" id="fcount"></div></div>
+<div><div class="k">Minuti con segnale</div><div class="n" id="fcov"></div><div class="k" id="fmin"></div></div>
+</div>
+<div id="fliv"></div><div id="fultimo" class="k"></div>
+<details><summary>Uscite simulate e confronto su tutti i minuti</summary>
+<p id="fstats"></p><div class="sc"><table>
+<thead><tr><th>Uscita</th><th>Media lorda</th><th>Media con costi</th></tr></thead><tbody id="ftrade"></tbody></table></div>
+<div class="k">Stop a 1 volta e take profit a 1,5 volte il movimento tipico stimato sull’ultima mezz’ora. Controllo ogni secondo ed esecuzione al secondo seguente, entro 60 s. Commissioni simulate dello 0,10% per lato. I pareggi sono inclusi nei rendimenti ed esclusi dalla precisione. Nessun ordine reale.</div></details>
+</section>
 <section><h2>Quale orizzonte funziona meglio?</h2><div class="k">"In prova" = 1-23 dicembre 2026, giorni che i modelli non avevano mai visto. Per guadagnare davvero, il guadagno medio deve superare lo 0,20% che costa entrare e uscire.</div>
 <div class="sc"><table><thead><tr><th>Orizzonte</th><th>Tutte, in prova</th><th>Tutte, dal vivo</th><th>Solo quando opera, in prova</th><th>Solo quando opera, dal vivo</th><th>Guadagno medio di tutte, in prova</th></tr></thead><tbody id="cf"></tbody></table></div></section>
 <section id="sc" hidden><h2>Il mercato è calmo o agitato?</h2><div class="k" id="sm"></div>
@@ -87,7 +101,30 @@ let versioniPrima='';
 function versioni(L){$('sv').hidden=!L;if(!L)return;const j=JSON.stringify(L);if(j===versioniPrima)return;versioniPrima=j;
  $('tv').innerHTML=L.map(m=>{const p=(m.prove||[])[0],v=m.vivo||{n:0};return`<tr><td><b>${esc(m.id)}</b> (${m.ruolo})<br><span class="k">${esc(m.nome||'Modello cambiato senza registrarlo')}</span></td><td>${m.addestrato?m.addestrato.split(' / ').map(data).join(' - '):'–'}</td><td>${p?pc(p.giuste):'–'}</td><td>${p?perc(p.bps):'–'}</td><td>${quota([v.giuste,v.n])}</td><td>${v.n?perc(v.somma_bps/v.n):'–'}</td><td>${v.n.toLocaleString('it-IT')}</td></tr>`}).join('');
  $('tw').innerHTML=L.flatMap(m=>(m.prove||[]).map(p=>`<tr><td>${esc(m.id)}</td><td>${esc(p.periodo)}</td><td>${esc(p.addestrato)}</td><td>${pc(p.giuste)}</td><td>${perc(p.bps)}</td><td>${p.n?p.n.toLocaleString('it-IT'):'–'}</td></tr>`)).join('')}
-function disegna(d){calma(d.calma);rapido(d.rapido);versioni(d.modelli);ricontrollo(d.ricontrollo);lighter(d.lighter);const O=orizzonti(d);let o=O.find(q=>q.minuti==scelto)||O[0];
+function filtro(d){
+ const s=d.selezione;
+ $('filtro').hidden=!s||scelto!==1;
+ if($('filtro').hidden)return;
+ const c=s.conta,n=s.attuale,v=s.ultima,attivo=d.pronto&&Date.now()-ultimoDato<8000;
+ const agente=attivo&&n&&n.segnale!=='attendi';
+ const testo=(id,t)=>{$(id).textContent=t};
+ testo('fmod',s.modello+' · soglia del modello '+pc(s.soglia));
+ testo('fdir',!attivo?'In pausa':!agente?'● Attendi':n.segnale==='sale'?'▲ Sale':'▼ Scende');
+ $('fdir').style.color=agente?(n.segnale==='sale'?'var(--ok)':'var(--no)'):'var(--t2)';
+ testo('finfo',!attivo?'In attesa di dati aggiornati':!n?'Nessun dato valido':agente?'Verifica alle '+ora(n.e+61,1):'Sotto la soglia');
+ testo('facc',quota(c.scelte));
+ testo('fcount',c.scelte[0]+' su '+c.scelte[1]+' · '+c.pari+' pari'+(c.scelte[1]<1000?' · pochi dati':''));
+ testo('fcov',c.minuti?f(100*c.segnali/c.minuti,2)+'%':'–');
+ testo('fmin',c.segnali+' segnali su '+c.minuti+' minuti validi');
+ testo('fliv',!agente?'':!n.ingresso?'Attendo il prezzo di ingresso':n.uscita?
+    `Uscita per ${n.motivo} a ${f(n.uscita)} USDT dopo ${n.secondi} s. Verifica direzionale ancora aperta.`:
+    `Ingresso ${f(n.ingresso)} · Stop loss ${f(n.stop)} · Take profit ${f(n.take)} USDT`+(n.motivo?' · Soglia raggiunta':''));
+ testo('fultimo',v?`Ultimo segnale delle ${ora(v.e+1)} · ${v.segnale} · direzione ${v.esito}`+(v.uscita?` · ${v.motivo} dopo ${v.secondi} s · lordo ${perc(v.lordo_bps)}`:''):'Nessun segnale verificato');
+ testo('fstats',`Tutti i minuti del nuovo modello · ${quota(c.tutte)} (${c.tutte[0]} su ${c.tutte[1]}). Attendi ${c.minuti-c.segnali} · Scartati ${c.scartate}. Stop ${c.stop} · Take profit ${c.take} · Scadenza ${c.scadenza}.`);
+ $('ftrade').innerHTML=[['Dopo 60 secondi',c.scadenza_bps],['Con stop e take profit',c.lordo]].map(([k,b])=>
+    `<tr><td>${k}</td><td>${c.segnali?perc(b/c.segnali):'–'}</td><td>${c.segnali?perc(b/c.segnali-s.costo):'–'}</td></tr>`).join('');
+}
+function disegna(d){filtro(d);calma(d.calma);rapido(d.rapido);versioni(d.modelli);ricontrollo(d.ricontrollo);lighter(d.lighter);const O=orizzonti(d);let o=O.find(q=>q.minuti==scelto)||O[0];
  const box=$('carte');if(box.children.length!=O.length)box.innerHTML=O.map(q=>`<button class="card" data-m="${q.minuti}"><span class="k"></span><span class="dir"></span><span class="k"></span><span class="k due"><b></b> giuste dal vivo quando opera<br><span></span></span></button>`).join('');
  O.forEach((q,i)=>{const b=box.children[i],t=carta(q,d),el=[b.children[0],b.children[1],b.children[2],b.querySelector('b'),b.querySelector('.due span')];
   el.forEach((x,j)=>{if(x.textContent!==t[j])x.textContent=t[j]});b.setAttribute('aria-pressed',q===o)});

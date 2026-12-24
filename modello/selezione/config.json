@@ -1,0 +1,11 @@
+{
+ "mercato": "BTCUSDT",
+ "addestrato": "2026-06-01 / 2026-11-30",
+ "soglia_alta": 0.11,
+ "file": [
+  "direzione.txt"
+ ],
+ "taratura_di": [
+  "soglia_alta"
+ ]
+}

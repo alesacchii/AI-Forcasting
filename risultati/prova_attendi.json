@@ -3157,5 +3157,139 @@
     }
    }
   ]
- }
+ },
+ "modello_1m_v3_gen_giu_2024": [
+  {
+   "operazioni": "quota 1",
+   "n": 255089,
+   "giuste": {
+    "v2": 53.7,
+    "v3": 53.92,
+    "differenza": 0.22,
+    "intervallo": [
+     0.08,
+     0.36
+    ]
+   },
+   "bps_lordi": {
+    "v2": 0.35,
+    "v3": 0.33,
+    "differenza": -0.02,
+    "intervallo": [
+     -0.04,
+     0.01
+    ]
+   }
+  },
+  {
+   "operazioni": "quota 0.25",
+   "n": 63770,
+   "giuste": {
+    "v2": 58.94,
+    "v3": 59.28,
+    "differenza": 0.34,
+    "intervallo": [
+     0.03,
+     0.64
+    ]
+   },
+   "bps_lordi": {
+    "v2": 0.71,
+    "v3": 0.68,
+    "differenza": -0.03,
+    "intervallo": [
+     -0.07,
+     0.01
+    ]
+   }
+  },
+  {
+   "operazioni": "quota 0.1",
+   "n": 25504,
+   "giuste": {
+    "v2": 62.67,
+    "v3": 63.43,
+    "differenza": 0.76,
+    "intervallo": [
+     0.25,
+     1.24
+    ]
+   },
+   "bps_lordi": {
+    "v2": 0.89,
+    "v3": 0.92,
+    "differenza": 0.02,
+    "intervallo": [
+     -0.05,
+     0.1
+    ]
+   }
+  },
+  {
+   "operazioni": "quota 0.05",
+   "n": 12751,
+   "giuste": {
+    "v2": 64.79,
+    "v3": 66.37,
+    "differenza": 1.58,
+    "intervallo": [
+     0.84,
+     2.28
+    ]
+   },
+   "bps_lordi": {
+    "v2": 1.0,
+    "v3": 1.07,
+    "differenza": 0.07,
+    "intervallo": [
+     -0.03,
+     0.18
+    ]
+   }
+  },
+  {
+   "operazioni": "quota 0.01",
+   "n": 2548,
+   "giuste": {
+    "v2": 70.41,
+    "v3": 71.9,
+    "differenza": 1.49,
+    "intervallo": [
+     0.01,
+     3.02
+    ]
+   },
+   "bps_lordi": {
+    "v2": 1.24,
+    "v3": 1.13,
+    "differenza": -0.11,
+    "intervallo": [
+     -0.39,
+     0.14
+    ]
+   }
+  },
+  {
+   "operazioni": "soglia 0,61",
+   "n": 16074,
+   "giuste": {
+    "v2": 65.5,
+    "v3": 66.7,
+    "differenza": 1.21,
+    "intervallo": [
+     0.62,
+     1.78
+    ]
+   },
+   "bps_lordi": {
+    "v2": 0.97,
+    "v3": 0.97,
+    "differenza": -0.0,
+    "intervallo": [
+     -0.08,
+     0.09
+    ]
+   }
+  }
+ ]
 }
