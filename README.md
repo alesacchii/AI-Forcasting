@@ -62,7 +62,7 @@ Prova su gennaio-giugno 2024, mesi mai usati prima, con la stessa ricetta addest
 
 **In parole semplici:** attendere alza davvero la precisione e taglia gli ordini del 77%, ma entrare e uscire costa 0,20%, circa 26 volte il guadagno medio. Anche operando solo nell'1-2% dei minuti si arriva al 67,5% di giuste e a 0,009%: i minuti più prevedibili sono anche quelli in cui il prezzo si muove poco. A 15 e 60 minuti la precisione sale (52,1% -> 55,9% e 52,0% -> 54,9%) ma nessuna soglia copre lo 0,20%.
 
-Su Lighter, senza commissioni e con i prezzi veri di maggio-luglio 2025, operare a ogni minuto porta 100 € a 50 €; operare solo con il segnale forte a 104 € (intervallo 95%: 94-115). Attendere quindi ferma le perdite, ma un guadagno non è dimostrato.
+Su Lighter, senza commissioni e con i prezzi veri di maggio-luglio 2025, operare a ogni minuto porta 100 € a 50 €; operare solo con il segnale forte a 104 € (intervallo 95%: 94-115). Su settembre-novembre 2026 gli stessi conti danno 23 € e 85 €. Attendere quindi riduce molto le perdite, ma un guadagno non è dimostrato.
 
 **Un modello addestrato apposta con tre risposte non serve:** a parità di operazioni, a 1 minuto è un po' meno preciso della soglia sul modello attuale (-0,9 punti, da -1,7 a -0,2, operando nel 5% dei minuti) e guadagna uguale. A 15 minuti è un po' più preciso nel 2024 ma non su maggio-luglio 2025, e non guadagna di più. Numeri in `risultati/prova_attendi.json`.
 
