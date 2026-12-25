@@ -9,6 +9,7 @@ Tutto si basa sull'ora della borsa, quindi un orologio del PC sbagliato non crea
 """
 import csv, json, os, time
 import numpy as np
+from . import lente
 from .confronto import volatilita
 from .features import SYMBOLS, LOOKBACK, compute
 from .portafoglio import Strategie
@@ -21,11 +22,12 @@ STORIA_RIF = 3 * 3600 + 120   # secondi di prezzo tenuti per il grafico a 60 min
 
 
 class Motore:
-    def __init__(self, modello, cartella=None, orizzonti=(), confronto=None, rapido=None, ricontrollo=None, lighter=None, selezione=None, tendenza=None):
+    def __init__(self, modello, cartella=None, orizzonti=(), confronto=None, rapido=None, ricontrollo=None, lighter=None, selezione=None, tendenza=None, lente=()):
         self.m, self.dir, self.orizzonti = modello, cartella, orizzonti   # orizzonti: 15 e 60 minuti
         self.confronto, self.rapido = confronto, rapido   # semaforo e modelli con/senza USDC; prova di ingresso immediato
         self.ricontrollo, self.passo = ricontrollo, 0     # controlli ogni 5 secondi; ultimo gia' fatto
         self.selezione = selezione
+        self.lente = lente                                # le regole lente di paragone, stesso discorso
         self.tendenza = tendenza                          # una decisione al giorno, con prezzi suoi: il motore la mostra soltanto
         self.lighter = lighter                            # regole su un'altra borsa, mai necessarie al resto; ogni 5 s solo con ricontrollo
         if confronto: self.m = confronto.m                # guida il modello con USDC
@@ -231,7 +233,7 @@ class Motore:
                     selezione=self.selezione.stato() if self.selezione else None,
                     ricontrollo=self.ricontrollo.stato() if self.ricontrollo else None,
                     lighter=self.lighter.stato() if self.lighter else None,
-                    tendenza=self.tendenza.stato() if self.tendenza else None,
+                    tendenza=self.tendenza.stato() if self.tendenza else None, lente=lente.stato(self.lente),
                     attuale=self.attesa or self.aperta, storia=self.storia[-60:], conta=self.conta,
                     nomi=dict(self.S.NOMI, compra_e_tieni="Compra Bitcoin e tieni"),
                     ordini={k: q.ordini for k, q in self.S.p.items()},

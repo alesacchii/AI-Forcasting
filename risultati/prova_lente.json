@@ -1,0 +1,84 @@
+{
+ "t2": {
+  "regola": "t2",
+  "periodi": {
+   "sviluppo": {
+    "da": "2021-01-01",
+    "a": "2023-12-31",
+    "valore": 222.2,
+    "anno": 30.5,
+    "calo": -20.3,
+    "rendimento_su_rischio": 1.23,
+    "costi": 11.7,
+    "per_anno": {
+     "2021": 31.3,
+     "2022": 27.0,
+     "2023": 33.2
+    },
+    "compra_e_tieni": {
+     "valore": 228.0,
+     "calo": -77.4
+    }
+   },
+   "conferma": {
+    "da": "2024-01-01",
+    "a": "2026-11-30",
+    "valore": 213.7,
+    "anno": 29.7,
+    "calo": -16.3,
+    "rendimento_su_rischio": 1.21,
+    "costi": 13.5,
+    "per_anno": {
+     "2024": 32.3,
+     "2025": 10.0,
+     "2026": 46.8
+    },
+    "compra_e_tieni": {
+     "valore": 107.0,
+     "calo": -58.5
+    }
+   }
+  }
+ },
+ "a1": {
+  "regola": "a1",
+  "periodi": {
+   "sviluppo": {
+    "da": "2021-01-01",
+    "a": "2023-12-31",
+    "valore": 329.3,
+    "anno": 48.8,
+    "calo": -37.8,
+    "rendimento_su_rischio": 0.93,
+    "costi": 8.7,
+    "per_anno": {
+     "2021": 49.1,
+     "2022": 67.7,
+     "2023": 31.6
+    },
+    "compra_e_tieni": {
+     "valore": 228.0,
+     "calo": -77.4
+    }
+   },
+   "conferma": {
+    "da": "2024-01-01",
+    "a": "2026-11-30",
+    "valore": 164.6,
+    "anno": 18.6,
+    "calo": -41.1,
+    "rendimento_su_rischio": 0.6,
+    "costi": 8.9,
+    "per_anno": {
+     "2024": 42.8,
+     "2025": 2.9,
+     "2026": 12.1
+    },
+    "compra_e_tieni": {
+     "valore": 107.0,
+     "calo": -58.5
+    }
+   }
+  }
+ }
+}
