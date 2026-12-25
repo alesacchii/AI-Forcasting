@@ -25,16 +25,16 @@ COLONNE = ["ora", "giorno", "ritardo_ore", "valore", "costo", "interessi"] + [f"
 PROVA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "risultati", "prova_tendenza.json")
 
 
-def pesi(C):
+def pesi(C, giorni=GIORNI, massimo=MASSIMO):
     """C: chiusure [giorni, monete], l'ultima e' il giorno appena finito. Restituisce tendenze e pesi (1 = tutto il capitale) da tenere il giorno dopo."""
     C = np.asarray(C, float)
-    if len(C) < SERVONO: raise ValueError("storia troppo corta")
+    if len(C) < max(giorni) + VOL_TOTALE + 2: raise ValueError("storia troppo corta")
     R, n = C[1:] / C[:-1] - 1, VOL_TOTALE + 1
-    T = np.stack([np.mean([np.sign(C[i] / C[i - k] - 1) for k in GIORNI], 0) for i in range(len(C) - n, len(C))])
+    T = np.stack([np.mean([np.sign(C[i] / C[i - k] - 1) for k in giorni], 0) for i in range(len(C) - n, len(C))])
     V = np.stack([R[i - VOL:i].std(0, ddof=1) for i in range(len(C) - n, len(C))]) * 365 ** .5
     W = T / np.maximum(V, 1e-9) / C.shape[1]
     v = (W[:-1] * R[-VOL_TOTALE:]).sum(1).std(ddof=1) * 365 ** .5      # quanto avrebbe oscillato la regola negli ultimi 60 giorni
-    return T[-1], W[-1] * min(MASSIMO, OBIETTIVO / max(v, 1e-9))
+    return T[-1], W[-1] * min(massimo, OBIETTIVO / max(v, 1e-9))
 
 
 class Conto:
@@ -78,15 +78,16 @@ def interessi(da, a):
 
 
 class Tendenza:
-    def __init__(self, cartella=None, con_interessi=True, candele=candele, interessi=interessi):
-        self.f, self.csv = (os.path.join(cartella, "tendenza" + e) if cartella else None for e in (".json", ".csv"))
+    def __init__(self, cartella=None, con_interessi=True, candele=candele, interessi=interessi, nome="tendenza", regola=VERSIONE, pesi=pesi, servono=SERVONO):
+        self.regola, self.pesi, self.servono = regola, pesi, servono      # le altre regole lente (lente.py) cambiano solo questi e il nome dei file
+        self.f, self.csv = (os.path.join(cartella, nome + e) if cartella else None for e in (".json", ".csv"))
         self.candele, self.interessi = candele, interessi if con_interessi else None
         self.c, self.giorno, self.inizio, self.prezzi, self.tendenza, self.errore = Conto(), None, None, None, None, None
         self.tratti, self.pagati, self.pagato_fino = [], 0.0, None      # tratti: [da quando, contratti], per gli interessi arrivati tardi
         self.righe = []
         if self.f and os.path.exists(self.f):
             with open(self.f) as h: d = json.load(h)
-            if d["regola"] == VERSIONE:
+            if d["regola"] == self.regola:
                 self.c.valore, self.c.unita, self.c.prezzi = d["valore"], np.array(d["unita"]), np.array(d["prezzi"])
                 for k in ("giorno", "inizio", "tendenza", "tratti", "pagati", "pagato_fino", "righe"): setattr(self, k, d[k])
 
@@ -95,14 +96,14 @@ class Tendenza:
         oggi, _, p = self.candele(1); self.prezzi = p
         ora = max(oggi * GIORNO, min(int(ora), (oggi + 1) * GIORNO - 1))      # il giorno lo dice la borsa, l'ora del PC serve solo dentro il giorno
         if self.giorno is not None and self.giorno >= oggi - 1: return
-        oggi, C, p = self.candele(SERVONO); G = range(oggi - SERVONO, oggi)
+        oggi, C, p = self.candele(self.servono); G = range(oggi - self.servono, oggi)
         if any(g not in C for g in G): raise ValueError("mancano giorni nella storia dei prezzi")
-        T, W = pesi([C[g] for g in G]); prima = self.pagati
+        T, W = self.pesi([C[g] for g in G]); prima = self.pagati
         self._paga(ora); costo = self.c.porta(W, p)
         self.prezzi, self.tendenza, self.giorno = p, [float(x) for x in T], oggi - 1
         if self.inizio is None: self.inizio, self.pagato_fino = dict(ora=ora, prezzi=p), ora // ORA * ORA
         self.tratti.append([ora, self.c.unita.tolist()])
-        r = dict(ora=ora, giorno=oggi - 1, ritardo_ore=round((ora - oggi * GIORNO) / ORA, 2), valore=self.c.valore, costo=costo, interessi=self.pagati - prima, regola=VERSIONE)
+        r = dict(ora=ora, giorno=oggi - 1, ritardo_ore=round((ora - oggi * GIORNO) / ORA, 2), valore=self.c.valore, costo=costo, interessi=self.pagati - prima, regola=self.regola)
         for i, s in enumerate(MONETE): r |= {f"tendenza_{s}": self.tendenza[i], f"peso_{s}": float(W[i]), f"euro_{s}": float(self.c.unita[i] * p[i]), f"prezzo_{s}": p[i]}
         self.righe = (self.righe + [r])[-30:]; self._salva(r)
 
@@ -121,7 +122,7 @@ class Tendenza:
 
     def _salva(self, r):
         if not self.f: return
-        d = dict(regola=VERSIONE, valore=self.c.valore, unita=self.c.unita.tolist(), prezzi=self.c.prezzi.tolist())
+        d = dict(regola=self.regola, valore=self.c.valore, unita=self.c.unita.tolist(), prezzi=self.c.prezzi.tolist())
         d |= {k: getattr(self, k) for k in ("giorno", "inizio", "tendenza", "tratti", "pagati", "pagato_fino", "righe")}
         with open(self.f + ".tmp", "w") as h: json.dump(d, h)
         os.replace(self.f + ".tmp", self.f); nuovo = not os.path.exists(self.csv)
@@ -142,7 +143,7 @@ class Tendenza:
         p, prova = self.prezzi, None
         if os.path.exists(PROVA):
             with open(PROVA) as h: prova = json.load(h)
-        d = dict(regola=VERSIONE, errore=self.errore, prova=prova, righe=self.righe[-7:], inizio=self.inizio and self.inizio["ora"])
+        d = dict(regola=self.regola, errore=self.errore, prova=prova, righe=self.righe[-7:], inizio=self.inizio and self.inizio["ora"])
         if self.inizio is None or p is None: return d
         return d | dict(valore=self.c.adesso(p), interessi=self.pagati, conta_interessi=bool(self.interessi), prossima=(self.giorno + 2) * GIORNO,
                         tieni=100 * float(np.mean([a / b for a, b in zip(p, self.inizio["prezzi"])])),
