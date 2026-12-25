@@ -43,6 +43,10 @@ details{margin-top:10px}summary{cursor:pointer;font-size:14px}
 <section id="sv" hidden><h2>Quale modello ha fatto cosa</h2><div class="k">Ogni previsione salvata porta la versione del modello che l'ha prodotta. "In prova" è l'esame più recente, su giorni che il modello non aveva visto. Il guadagno medio è prima delle commissioni.</div>
 <div class="sc"><table class="wrap"><thead><tr><th>Modello</th><th>Addestrato su</th><th>Giuste in prova</th><th>Guadagno in prova</th><th>Giuste dal vivo</th><th>Guadagno dal vivo</th><th>Previsioni dal vivo</th></tr></thead><tbody id="tv"></tbody></table></div>
 <details><summary>Tutte le prove di ogni modello</summary><div class="sc"><table><thead><tr><th>Modello</th><th>Periodo di prova</th><th>Addestrato, per quella prova, su</th><th>Giuste</th><th>Guadagno medio</th><th>Previsioni</th></tr></thead><tbody id="tw"></tbody></table></div></details></section>
+<section id="sg" hidden><h2>Strategia lenta: una decisione al giorno su Bitcoin ed Ethereum</h2><div class="k" id="ga"></div><div class="n" id="gv"></div><div class="k" id="gk"></div>
+<div class="sc"><table class="wrap"><thead><tr><th>Moneta</th><th>Posizione adesso</th><th>Tendenza a 7, 14, 28 e 56 giorni</th></tr></thead><tbody id="tg"></tbody></table></div>
+<details><summary>Ultime decisioni</summary><div class="sc"><table><thead><tr><th>Quando</th><th>Valore</th><th>Bitcoin</th><th>Ethereum</th><th>Costo ordini</th><th>Interessi</th></tr></thead><tbody id="th"></tbody></table></div></details>
+<div class="k" id="gp"></div></section>
 <section id="sl" hidden><h2>E su una borsa senza commissioni?</h2><div class="k" id="la"></div>
 <div class="sc"><table class="wrap"><thead><tr><th>Regola</th><th>100 € dal vivo</th><th>Adesso</th><th>Operazioni chiuse</th><th>In guadagno</th><th>100 € in prova, nov-dic 2025</th><th>100 € in prova, nov 2026</th></tr></thead><tbody id="tl"></tbody></table></div>
 <div class="k">Lighter è una borsa decentralizzata senza commissioni. I valori contano già la differenza tra prezzo di acquisto e di vendita, ma non gli interessi periodici dei contratti. Le prove non dimostrano un guadagno: possono essere fortuna, servono molti mesi dal vivo. Regole fissate prima della prova di nov-dic 2025 e da non ritoccare. Nessun ordine reale.</div></section>
@@ -87,6 +91,15 @@ const LR={minuto:'Decide ogni minuto, solo se il movimento atteso è alto',cinqu
 function lighter(l){$('sl').hidden=!l;if(!l)return;
  $('la').textContent=l.guasto?`Le regole su Lighter sono ferme per un errore (${l.guasto}). Il resto del programma continua.`:!l.collegato?'Lighter non è raggiungibile: riprovo da solo, il resto del programma continua.':l.manca==null?'Collegato, aspetto i primi scambi.':l.manca?`Raccolgo un'ora di scambi prima di iniziare: mancano ${Math.ceil(l.manca/60)} minuti.`:l.atteso==null?'Aspetto la prima previsione.':`Movimento atteso adesso: ${l.atteso>0?'+':''}${f(l.atteso/100,4)}%.`;
  $('tl').innerHTML=Object.keys(LR).map(k=>{const v=l.vivo[k],p=l.prova[k];return`<tr><td>${LR[k]}</td><td><b>${f(v.valore)} €</b></td><td>${v.pos>0?'comprato':v.pos<0?'allo scoperto':'fuori'}</td><td>${v.chiuse.toLocaleString('it-IT')}</td><td>${quota([v.positive,v.chiuse])}</td><td>${f(p.conferma,0)} €</td><td>${f(p.controllo,0)} €</td></tr>`}).join('')}
+const euro=v=>Math.abs(v)<.005?'fuori':`${v>0?'▲ comprato':'▼ al ribasso'} per ${f(Math.abs(v))} €`,giorno=s=>new Date(s*1e3).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+let tendenzaPrima='';
+function tendenza(t){$('sg').hidden=!t;if(!t)return;const j=JSON.stringify(t);if(j===tendenzaPrima)return;tendenzaPrima=j;const v=t.valore!=null;
+ $('ga').textContent=(t.errore?'Prezzi giornalieri non raggiungibili, riprovo ogni minuto. ':'')+(v?`Partita il ${giorno(t.inizio)}. Prossima decisione: ${giorno(t.prossima)}, se il programma è acceso.`:'La prima decisione arriva appena leggo i prezzi giornalieri.');
+ $('gv').textContent=v?f(t.valore)+' €':'';
+ $('gk').textContent=v?`100 € virtuali, costi compresi${t.conta_interessi?` e ${f(Math.abs(t.interessi))} € di interessi ${t.interessi<0?'incassati':'pagati'}`:', senza gli interessi dei contratti'}. Comprare metà e metà e tenere: ${f(t.tieni)} €.`:'';
+ $('tg').innerHTML=v?t.monete.map(m=>`<tr><td>${{BTC:'Bitcoin',ETH:'Ethereum'}[m.nome]}</td><td>${euro(m.euro)}</td><td>${m.tendenza>0?'▲ in salita':m.tendenza<0?'▼ in discesa':'● incerta'} (${f((m.tendenza+1)*2,0)} su 4 al rialzo)</td></tr>`).join(''):'';
+ $('th').innerHTML=t.righe.slice().reverse().map(r=>`<tr><td>${giorno(r.ora)}</td><td>${f(r.valore)} €</td><td>${euro(r.euro_BTCUSDT)}</td><td>${euro(r.euro_ETHUSDT)}</td><td>${f(r.costo)} €</td><td>${f(r.interessi)} €</td></tr>`).join('');
+ const p=t.prova&&t.prova.periodi.conferma;$('gp').textContent=(p?`In prova, da gennaio 2024 a novembre 2026: 100 € diventano ${f(p.valore,0)} €, con un calo massimo del ${f(-p.calo,0)}%. Questa versione è stata scelta dopo aver visto quegli anni, quindi è un po' favorita. `:'')+'Gli ordini sotto i 10 € non si fanno, perché le borse li rifiutano. Per giudicarla dal vivo servono anni, non settimane. Regola da non ritoccare. Nessun ordine reale.'}
 const SEM={calmo:['var(--ok)','Calmo','le previsioni a 1 minuto rendono al meglio'],normale:['var(--c4)','Normale','le previsioni a 1 minuto hanno un piccolo vantaggio'],agitato:['var(--no)','Agitato','le previsioni a 1 minuto valgono poco più di una moneta']};
 function calma(c){$('sc').hidden=!c;if(!c)return;const q=c.stato&&SEM[c.stato];
  $('sm').textContent=q?`Adesso: ${q[1].toLowerCase()}. In un minuto il prezzo si muove in genere di ${f(c.volatilita/100,3)}%, quindi ${q[2]}.${c.riserva?' Mancano i dati in USDC: guida il modello di riserva.':''}`:'Lo stato appare con la prima previsione.';
@@ -124,7 +137,7 @@ function filtro(d){
  $('ftrade').innerHTML=[['Dopo 60 secondi',c.scadenza_bps],['Con stop e take profit',c.lordo]].map(([k,b])=>
     `<tr><td>${k}</td><td>${c.segnali?perc(b/c.segnali):'–'}</td><td>${c.segnali?perc(b/c.segnali-s.costo):'–'}</td></tr>`).join('');
 }
-function disegna(d){filtro(d);calma(d.calma);rapido(d.rapido);versioni(d.modelli);ricontrollo(d.ricontrollo);lighter(d.lighter);const O=orizzonti(d);let o=O.find(q=>q.minuti==scelto)||O[0];
+function disegna(d){filtro(d);calma(d.calma);rapido(d.rapido);versioni(d.modelli);ricontrollo(d.ricontrollo);lighter(d.lighter);tendenza(d.tendenza);const O=orizzonti(d);let o=O.find(q=>q.minuti==scelto)||O[0];
  const box=$('carte');if(box.children.length!=O.length)box.innerHTML=O.map(q=>`<button class="card" data-m="${q.minuti}"><span class="k"></span><span class="dir"></span><span class="k"></span><span class="k due"><b></b> giuste dal vivo quando opera<br><span></span></span></button>`).join('');
  O.forEach((q,i)=>{const b=box.children[i],t=carta(q,d),el=[b.children[0],b.children[1],b.children[2],b.querySelector('b'),b.querySelector('.due span')];
   el.forEach((x,j)=>{if(x.textContent!==t[j])x.textContent=t[j]});b.setAttribute('aria-pressed',q===o)});
